@@ -34,6 +34,10 @@ inputs:
     description: The branch the PR block's images (the terminal and the screenshots) are pushed to
     required: false
     default: evidently-evidence
+  image:
+    description: With pr, also draw evidently's output as an image, folded under the text ("true" or "false")
+    required: false
+    default: 'false'
   token:
     description: The token the PR block is written with
     required: false
@@ -77,4 +81,5 @@ runs:
         GH_TOKEN: ${{ inputs.token }}
         PR: ${{ github.repository }}#${{ github.event.pull_request.number }}
         BRANCH: ${{ inputs.evidence-branch }}
-      run: node "$GITHUB_ACTION_PATH/bin.js" pr --from .evidently/ci/report.json --evidence "$BRANCH" --update "$PR" --yes
+        IMAGE: ${{ inputs.image }}
+      run: node "$GITHUB_ACTION_PATH/bin.js" pr --from .evidently/ci/report.json --evidence "$BRANCH" --update "$PR" --yes $([ "$IMAGE" = true ] && echo --image)

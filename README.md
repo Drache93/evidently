@@ -297,7 +297,7 @@ The report lands in the job summary (`$GITHUB_STEP_SUMMARY`).
 
 ### 🧾 Evidence in a pull request
 
-When the change is a PR, `evidently pr` puts evidently's own output at the top of it: the ci stages, every rule after the change, before it, and each known bug put back, exactly as the terminal shows it. With `--evidence <branch>` it's drawn as a terminal image, committed with the screenshots to a branch of their own, so the PR shows both inline. Under it, folded: why each new rule failed before the change, with the trace events from that run, and the evidence each passing check judged. It refuses a report for another commit, and the same report always gives the same block, so CI can keep it current on every push:
+When the change is a PR, `evidently pr` puts evidently's own output at the top of it: the ci stages, every rule after the change, before it, and each known bug put back, exactly as the terminal shows it. With `--evidence <branch>` the screenshots go on a branch of their own, so the PR shows them inline, each once, captioned with the rules it shows: pictures of the rules this change made pass first, pictures of rules already met folded, and pictures no rule names listed apart (`--image` also draws the output as a terminal image). Under it, folded: why each new rule failed before the change, with the trace events from that run, and the evidence each passing check judged. It refuses a report for another commit, and the same report always gives the same block, so CI can keep it current on every push:
 
 ```sh
 evidently pr --from .evidently/ci/report.json --evidence evidently-evidence --update <owner>/<repo>#<n> --yes

@@ -32,7 +32,7 @@ test('githubRepo and url', (t) => {
   t.is(evidence.url('acme/app', 'evidently-evidence', 'abc/evidently.svg'), 'https://github.com/acme/app/blob/evidently-evidence/abc/evidently.svg?raw=true')
 })
 
-test('pr --evidence: the card goes on its own branch, pushed only with --yes; the checkout is untouched', (t) => {
+test('pr --evidence --image: the card goes on its own branch, pushed only with --yes; the checkout is untouched; without --image, no card', (t) => {
   const repo = linkingRepo(t)
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-remote-'))
   t.teardown(() => fs.rmSync(remote, { recursive: true, force: true }))
@@ -40,8 +40,12 @@ test('pr --evidence: the card goes on its own branch, pushed only with --yes; th
   evidently(repo.root, ['ci', 'linking'])
   const head = repo.git('rev-parse', 'HEAD').trim()
   const status = repo.git('status', '--porcelain')
-  const from = ['pr', '--from', '.evidently/ci/report.json', '--evidence', 'evidently-evidence', '--remote', remote, '--repo', 'acme/app']
-  let r = evidently(repo.root, from)
+  const plain = ['pr', '--from', '.evidently/ci/report.json', '--evidence', 'evidently-evidence', '--remote', remote, '--repo', 'acme/app']
+  let r = evidently(repo.root, plain)
+  t.is(r.code, 0, r.stderr)
+  t.absent(r.stdout.includes("evidently's output, as an image"), 'no card unless asked: the output is there as text')
+  const from = [...plain, '--image']
+  r = evidently(repo.root, from)
   t.is(r.code, 0, r.stderr)
   const sha = head.slice(0, 12)
   t.ok(r.stdout.startsWith('<!-- evidently:start -->\n```diff\n'), 'the text first: it reads everywhere')

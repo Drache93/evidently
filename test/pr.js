@@ -81,7 +81,7 @@ test('pr: a feature: contracts linked at the commit, screenshots inline when hos
   write('evidently/evidently.json', JSON.stringify({ rulesets: ['rules.md'] }))
   write('evidently/rules.md', '# Contract: repo@1\n\n## Rules\n\n### QC-01: Lint passes\n\n- evidence: determinism\n- check: cmd `true`\n')
   write('evidently/feat/requirements.md', '# Feat\n\n**AC1:** A sent message arrives once.\n')
-  write('evidently/feat/app/contract.md', '# Contract: app@0\n\n## Rules\n\n### APP-01: Applied once\n\n- evidence: determinism\n- covers: AC1\n- scenario: sync\n\n```check\nexpect msg.applied\n```\n')
+  write('evidently/feat/app/contract.md', '# Contract: app@0\n\n## Rules\n\n### APP-01: Applied once\n\n- evidence: determinism\n- covers: AC1\n- scenario: sync\n- shots: start\n\n```check\nexpect msg.applied\n```\n')
   write('evidently/feat/docs/contract.md', '# Contract: docs@0\n\n## Waivers\n\n- QC-01: no code in this part\n')
   runner.configure({ cwd: root })
   const report = {
@@ -91,7 +91,10 @@ test('pr: a feature: contracts linked at the commit, screenshots inline when hos
     base: 'origin/main',
     ok: true,
     targets: ['feat'],
-    shots: [{ target: 'feat', part: 'app', lane: 'e2e', scenario: 'login', seed: 1, name: 'start', file: path.join(root, 'evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png') }],
+    shots: [
+      { target: 'feat', part: 'app', lane: 'e2e', scenario: 'login', seed: 1, name: 'start', file: path.join(root, 'evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png') },
+      { target: 'feat', part: 'app', lane: 'e2e', scenario: 'login', seed: 1, name: 'stray', file: path.join(root, 'evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/stray.png') }
+    ],
     stages: [
       {
         name: 'after',
@@ -115,10 +118,12 @@ test('pr: a feature: contracts linked at the commit, screenshots inline when hos
   t.ok(md.includes('    inherit · repo@1\n+   ✔ QC-01   Lint passes\n+             now     ✔ met · cmd true\n'))
   t.ok(md.includes('    – QC-01  Lint passes\n             waived  no code in this part'), 'a waiver and why')
   t.ok(md.includes('<sub>Rules: <code>evidently/feat/app/contract.md</code>, <code>evidently/feat/docs/contract.md</code>'))
-  t.ok(md.includes('- app/login@e2e seed 1: start: `evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png`'), 'screenshots listed, not linked')
-  t.ok(md.includes("_Not shown: the screenshots aren't hosted."))
+  t.ok(md.includes('### What the pictures show\n\n- app/APP-01: app/login@e2e seed 1 · start: `evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png`'), 'pictures listed under the rule that names them, when not hosted')
+  t.ok(md.includes("_Not shown: the pictures aren't hosted."))
   const linked = pr.render(report, { from: root, images: 'https://example.com/evidence/' })
-  t.ok(linked.includes('<img src="https://example.com/evidence/evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png" alt="app/login@e2e seed 1: start" width="420">'))
+  t.ok(linked.includes('<img src="https://example.com/evidence/evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/start.png" alt="app/login@e2e seed 1 · start" width="420"></a><br><sub><b>app/APP-01</b> Applied once<br>app/login@e2e seed 1 · start</sub>'), 'shown, captioned with the rule it shows and where it was taken')
+  t.ok(linked.includes('<details><summary>Not tied to a rule: 1 picture no rule names</summary>\n\n- app/login@e2e seed 1 · stray: <a href="https://example.com/evidence/evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/stray.png">stray.png</a>'), 'a picture no rule names is listed, not shown')
+  t.absent(linked.includes('<img src="https://example.com/evidence/evidently/feat/app/.evidently/lanes/e2e/runs/r/shots/login/1/stray.png"'))
   const repoLinked = pr.render(report, { from: root, repo: 'acme/app' })
   t.ok(repoLinked.includes('<a href="https://github.com/acme/app/blob/' + 'a'.repeat(40) + '/evidently/feat/app/contract.md"><code>evidently/feat/app/contract.md</code></a>'), 'contracts link to the commit')
   const carded = pr.render(report, { from: root, card: 'https://example.com/card.svg' })

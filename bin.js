@@ -296,7 +296,7 @@ async function prCommand({ flags, positionals }) {
   const live = flags.json || flags.from ? progress({}) : progress(process.stderr)
   let r
   try {
-    r = await evidently.pr.pr({ targets: positionals, base: flags.base || null, from: flags.from || null, staleOk: !!flags.staleOk, images: flags.images || null, evidence: flags.evidence || null, remote: flags.remote || null, repo: flags.repo || null, update: flags.update || null, push: !!(flags.yes && flags.update), onProgress: live.update })
+    r = await evidently.pr.pr({ targets: positionals, base: flags.base || null, from: flags.from || null, staleOk: !!flags.staleOk, images: flags.images || null, evidence: flags.evidence || null, image: !!flags.image, remote: flags.remote || null, repo: flags.repo || null, update: flags.update || null, push: !!(flags.yes && flags.update), onProgress: live.update })
   } finally {
     live.stop()
   }
@@ -601,7 +601,8 @@ const commands = [
     flag('--base <ref>', 'The code before the change, when evidently ci runs here'),
     flag('--from <report>', 'An evidently ci report.json for this commit (e.g. .evidently/ci/report.json)'),
     flag('--stale-ok', 'With --from: render a report for another commit or a dirty tree, with a stale banner'),
-    flag('--evidence <branch>', 'Commit the output as an image, and the screenshots, to this branch (pushed with --yes)'),
+    flag('--evidence <branch>', 'Commit the screenshots (and with --image the output as an image) to this branch (pushed with --yes)'),
+    flag('--image', "With --evidence: also draw evidently's output as an image, shown folded (it is at the top as text already)"),
     flag('--remote <remote>', 'With --evidence: the remote the branch is on (default origin; a URL works)'),
     flag('--repo <owner/repo>', 'The GitHub repo, for links and images (default: from --update or the remote)'),
     flag('--images <url>', 'Where the screenshots are hosted already: shown inline from there'),
