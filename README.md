@@ -279,16 +279,14 @@ A lane that can't run here (no tag to build, no bubblewrap, a scenario that exit
 
 <img src="docs/demo-ci.svg" alt="A recorded terminal session: the example's evidently.json with a build, a mixed lane and a pr profile; evidently ci runs lint, after, before, bugs and mixed, each stage green, and writes .evidently/ci/report.md; then the lag bug is put back and evidently ci stops at after with LINK-02 not met, skipping the rest" width="900">
 
-In GitHub Actions:
+In GitHub Actions, with evidently a devDependency of the repo (`npm i -D evidently`):
 
 ```yaml
 - uses: actions/checkout@v4
-  with: { fetch-depth: 0 }                    # before, bugs and builds need history and tags
-- uses: actions/checkout@v4
-  with: { repository: Drache93/evidently, path: .evidently-tool }
-- run: npm ci && npm ci --prefix .evidently-tool
-- run: node .evidently-tool/bin.js ci --base origin/${{ github.base_ref }}            # on pull_request
-- run: node .evidently-tool/bin.js ci --profile nightly --e2e                        # on schedule
+  with: { fetch-depth: 0 }                                # before, bugs and builds need history and tags
+- run: npm ci
+- run: npx evidently ci --base origin/${{ github.base_ref }}   # on pull_request
+- run: npx evidently ci --profile nightly --e2e                # on schedule
 ```
 
 The report lands in the job summary (`$GITHUB_STEP_SUMMARY`).

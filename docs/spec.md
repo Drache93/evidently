@@ -81,7 +81,7 @@ forall run.queued {run: $r, device: $d} where device.offline {device: $d}:
 
 - A contract is ordinary markdown and may be formatted by the repo's formatter (prettier, oxfmt): a blank line between a heading and its fields, `-`, `*` or `+` bullets, and padded or aligned table separators (`| --- | --- |`) all read the same. `evidently bug add` and `bug save` write rows in that padded form.
 - The fence is ```` ```ruby check ```` (or plain ```` ```check ````). GitHub picks the highlighter from the first word, and Ruby's highlighter suits the syntax: `key:` comes out like a symbol, `$var` like a global, and `#` starts a comment. evidently only looks for the word `check`.
-- `evidently` is one or more of `determinism`, `internals`, `real-run` or `human`. A `human` rule with no check is a **gap** in the contract: it is reported as not met (see [Results](#results)) until its check is written. A rule needing a person's eyes is closed by naming what they'd look for and checking that: an event, a command's exit code, a check on screenshots or e2e evidence. A `human` rule that does have a check is checked like any other.
+- `evidence` is one or more of `determinism`, `internals`, `real-run` or `human`. A `human` rule with no check is a **gap** in the contract: it is reported as not met (see [Results](#results)) until its check is written. A rule needing a person's eyes is closed by naming what they'd look for and checking that: an event, a command's exit code, a check on screenshots or e2e evidence. A `human` rule that does have a check is checked like any other.
 - `guard: <what it guards>` marks a rule about behaviour that existed before the change and must not break. `evidently prove --base` expects a guard to be met before the change as well as after, and every other rule not to be (see [Bugs and variants](#3c-bugs-and-variants)).
 - `lane: <name>[, <name>]` names the lanes the rule is judged on (see [Lanes](#3d-lanes-builds-and-ci)); the default is `after`, the code as it is. A rule is judged only on traces from its lanes, once per lane.
 - `shots: <name>[, <name>]` names screenshots or recordings, taken by a lane with `"shots": true`; the manifest links them next to the rule. On that lane, a rule met by its checks is still **not met** when a shot it names wasn't taken ("shot settings not taken: the run never showed it"). `shots: none: <why>` says why no picture can show the rule; the why is printed with it. When the part has a lane that takes screenshots, every rule of its own (not one inherited from or answering a rule set) must have one or the other: lint errors on silence. A rule about what's seen ("the login screen shows the error") names its shots and checks them with a `check: cmd` or `check: js` over the files, or checks the e2e events behind them.
@@ -404,7 +404,7 @@ After `evidently ci` in a workflow:
         if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}     # the job needs permissions: pull-requests: write, contents: write
-        run: node .evidently-tool/bin.js pr --from .evidently/ci/report.json --evidence evidently-evidence --update ${{ github.repository }}#${{ github.event.number }} --yes
+        run: npx evidently pr --from .evidently/ci/report.json --evidence evidently-evidence --update ${{ github.repository }}#${{ github.event.number }} --yes
 ```
 
 ### A CI recipe
@@ -423,21 +423,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0            # before, bugs and builds need the history and tags
-      - uses: actions/checkout@v4
-        with:
-          repository: Drache93/evidently
-          path: .evidently-tool
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm ci --prefix .evidently-tool
+      - run: npm ci                # evidently is a devDependency (npm i -D evidently)
       - run: sudo apt-get install -y bubblewrap   # only for sandboxed (e2e) lanes
       - name: evidently ci (pull request)
         if: github.event_name == 'pull_request'
-        run: node .evidently-tool/bin.js ci --base origin/${{ github.base_ref }}
+        run: npx evidently ci --base origin/${{ github.base_ref }}
       - name: evidently ci (nightly)
         if: github.event_name == 'schedule'
-        run: node .evidently-tool/bin.js ci --profile nightly --e2e
+        run: npx evidently ci --profile nightly --e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:

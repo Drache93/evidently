@@ -118,7 +118,7 @@ forall send.routed {run: $r, runner: $d, waiting: true}:
 ````
 
 Fields:
-- `evidently`: `determinism` (seeded runs replay), `internals` (the trace shows the right steps in the right order), `real-run` (holds on real devices). `human` marks a rule with no check yet: evidently reports it as a **gap**, not met, and `evidently ci` fails on it. Use it only to record a rule whose check you can't write yet, and say in the contract what the check would need.
+- `evidence`: `determinism` (seeded runs replay), `internals` (the trace shows the right steps in the right order), `real-run` (holds on real devices). `human` marks a rule with no check yet: evidently reports it as a **gap**, not met, and `evidently ci` fails on it. Use it only to record a rule whose check you can't write yet, and say in the contract what the check would need.
 - `covers`: the ACs this rule proves. Every AC needs at least one rule.
 - `scenario`: one or more names, or `every scenario` for invariants.
 - `seeds`: more for anything racy (30–50), fewer for plain behaviour (1–20). A scenario that uses no seed (deterministic, nothing drawn from `EVIDENTLY_SEED`) gets `seeds: 1`: more seeds rerun the same run. Say in the scenarios table that it's deterministic.
