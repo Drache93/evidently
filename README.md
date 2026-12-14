@@ -14,12 +14,23 @@
   <img alt="tests: brittle" src="https://img.shields.io/badge/tests-brittle-073b35">
   <img alt="1 runtime dependency" src="https://img.shields.io/badge/runtime%20deps-1-26d7c4">
   <img alt="MCP server included" src="https://img.shields.io/badge/MCP-server-17aa9a">
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-26d7c4">
   <img alt="status: experimental" src="https://img.shields.io/badge/status-experimental-f0b429">
 </p>
 
 <p align="center">
   <img src="docs/demo-catch.svg" alt="A recorded terminal session: proof lint on a contract, proof run with every rule met, then proof run --bug lag puts a known bug back in a scratch worktree and reports LINK-02 not met with the failing seed, check line and event, and the bug caught by LINK-02" width="900">
 </p>
+
+## Install
+
+In Claude Code, the plugin installs the MCP server and the [`proof-contract` skill](skills/proof-contract/SKILL.md) together. The server needs Node.js 20 or later, and nothing else:
+
+```
+/plugin install proof --marketplace Drache93/proof
+```
+
+(On older Claude Code: `/plugin marketplace add Drache93/proof`, then `/plugin install proof@proof`.) For the `proof` command line, see [Install and quick start](#install-and-quick-start).
 
 ## Why proof
 
@@ -326,13 +337,7 @@ The failing seed reproduces: `proof replay` runs it again and counts the distinc
 
 ## For coding agents
 
-proof is built to sit behind an agent's PR. In Claude Code, the plugin installs the MCP server and the [`proof-contract` skill](skills/proof-contract/SKILL.md) together:
-
-```
-/plugin install proof --marketplace Drache93/proof
-```
-
-(On older Claude Code: `/plugin marketplace add Drache93/proof`, then `/plugin install proof@proof`.) The server needs only Node.js 20 or later, with no `npm install`. Or add the server by hand, from a clone:
+proof is built to sit behind an agent's PR. The [plugin](#install) installs the MCP server and the skill together. Or add the server by hand, from a clone:
 
 ```sh
 claude mcp add proof -- node /path/to/proof/bin-mcp.js
