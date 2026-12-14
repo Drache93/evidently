@@ -1,0 +1,4 @@
+{
+  "command": "./run.sh {scenario}",
+  "scenarios": "scenarios"
+}

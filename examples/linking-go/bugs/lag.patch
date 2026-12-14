@@ -1,0 +1,37 @@
+diff --git a/link/link.go b/link/link.go
+index ddc71ad..9b0a501 100644
+--- a/link/link.go
++++ b/link/link.go
+@@ -28,6 +28,7 @@ type Link struct {
+ 	sent     []string
+ 	durable  map[string]bool // what the mac has saved
+ 	applied  map[string]bool // what the mac has applied in memory
++	sinceSave int
+ }
+ 
+ func New() *Link {
+@@ -52,7 +53,15 @@ func (l *Link) apply(m msg) {
+ 	}
+ 	l.applied[m.id] = true
+ 	mac.Emit("msg.applied", trace.Data{"id": m.id}, m.ref)
+-	l.durable[m.id] = true
++	// Saved in batches of three: a restart in between forgets what was applied since
++	l.sinceSave++
++	if l.sinceSave >= 3 {
++		l.durable = map[string]bool{}
++		for id := range l.applied {
++			l.durable[id] = true
++		}
++		l.sinceSave = 0
++	}
+ }
+ 
+ func (l *Link) Send() {
+@@ -87,6 +96,7 @@ func (l *Link) Restarted() {
+ 	for id := range l.durable {
+ 		l.applied[id] = true
+ 	}
++	l.sinceSave = 0
+ 	// The mac asks for everything it hasn't saved, and the phone sends it again
+ 	ref := mac.Emit("sync.requested", trace.Data{"have": len(l.durable)})
+ 	for _, id := range l.sent {
