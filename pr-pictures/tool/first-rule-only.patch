@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index e51e136..c7cbf69 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -259,7 +259,7 @@ function pictures(report, rules, { from, images }) {
+     const by = naming(x)
+     groups[!by.length ? 'untied' : by.some((r) => !r.kept) ? 'lead' : 'also'].push({ x, by })
+   }
+-  const caption = ({ x, by }) => by.map((r) => `<b>${html(r.id)}</b> ${html(r.title)}`).concat(html(where(x))).join('<br>')
++  const caption = ({ x, by }) => by.slice(0, 1).map((r) => `<b>${html(r.id)}</b> ${html(r.title)}`).concat(html(where(x))).join('<br>')
+   const out = []
+   const place = (list, section) => {
+     const hosted = list.filter(({ x }) => src && src(x))
