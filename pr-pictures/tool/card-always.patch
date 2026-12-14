@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index e51e136..77e1a25 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -419,7 +419,7 @@ async function pr(opts = {}) {
+       files.push({ path: rel, data: fs.readFileSync(x.file) })
+       shots.set(x.file, rel)
+     }
+-    if (opts.image) card = evidence.url(repo, opts.evidence, `${folder}/evidently.svg`)
++    card = evidence.url(repo, opts.evidence, `${folder}/evidently.svg`)
+     images = (x) => (shots.has(x.file) ? evidence.url(repo, opts.evidence, `${folder}/${shots.get(x.file)}`) : '')
+   }
+   // render first: it fills in what an older report leaves out, which the card draws too
