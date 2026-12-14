@@ -18,6 +18,15 @@
     "./scenario": "./scenario.js",
     "./package": "./package.json"
   },
+  "files": [
+    "index.js",
+    "bin.js",
+    "bin-mcp.js",
+    "trace.js",
+    "rng.js",
+    "scenario.js",
+    "lib/"
+  ],
   "scripts": {
     "test": "brittle-node test/*.test.js"
   },
