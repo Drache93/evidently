@@ -1,0 +1,13 @@
+diff --git i/lib/contract.js w/lib/contract.js
+index 84c9354..97f9133 100644
+--- i/lib/contract.js
++++ w/lib/contract.js
+@@ -653,7 +653,7 @@ function lintContract(c, { inFeature = false, strict = false } = {}) {
+   for (const r of c.rules) if (r.paths) used.add(r.paths.type)
+   for (const t of c.events.declared) if (!used.has(t)) warnings.push(`event ${t} is declared but no rule uses it`)
+   // a Means column with an empty cell: the rules that use the event read it by its name
+-  for (const t of c.events.blank || []) {
++  for (const t of [...c.events.declared].filter((x) => !c.events.meanings.has(x))) {
+     warnings.push(`event ${t} has no meaning: fill its Means cell, so the rules that use it read in plain words`)
+     if (trace.enabled) actor.emit('lint.warned', { code: 'no-meaning', type: t })
+   }
