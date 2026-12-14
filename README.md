@@ -54,21 +54,7 @@ Every Holmes needs a Watson, and evidently's is [bugbear](https://github.com/Dra
 
 ## How it works
 
-```mermaid
-flowchart LR
-  R["📋 requirements.md<br/>acceptance criteria"] --> C["📜 contract.md<br/>numbered rules + checks"]
-  C --> L{{"evidently lint"}}
-  C --> S["🎲 seeded scenarios<br/>drive the real code"]
-  S -->|event traces| P{{"evidently run"}}
-  C --> P
-  P --> M["✅ manifest.md<br/>the evidence"]
-  P -.->|a failing seed| D["🔁 evidently replay / step / events<br/>🐻 bugbear"]
-
-  classDef evidently fill:#d9a441,stroke:#a8782a,color:#2a1a0c,font-weight:bold
-  classDef file fill:#f6edda,stroke:#a8782a,color:#2a1a0c
-  class L,P evidently
-  class R,C,S,M,D file
-```
+<p align="center"><img src="docs/flow-evidence.svg" alt="requirements.md feeds contract.md; evidently lint checks the contract; seeded scenarios drive the real code and emit event traces; evidently run checks them against the contract and writes manifest.md, the evidence; a failing seed goes to evidently replay, step and events, and bugbear" width="900"></p>
 
 1. **Contract first.** Requirements and rules are written and reviewed before any code, ideally by someone (or some agent) that won't write the code. `evidently lint` checks them on their own.
 2. **Scenarios emit traces.** A scenario drives the real code and records events (`msg.sent`, `msg.applied`, `fault.drop`…) through `evidently/trace`, a tiny emitter with no dependencies. Every choice goes through a seeded RNG, so a seed is a run you can replay.
@@ -244,20 +230,7 @@ It exits 1 when a rule isn't met after, a guard isn't met before, or a bug is mi
 
 Proving a change takes more than one run: the contract linted, every rule met, the rules shown to fail before the change and with each known bug, and, for a repo whose state outlives a version, the last release and this one run together. `evidently ci` runs all of it in a fixed order, stops at the first stage that fails, and writes one report.
 
-```mermaid
-flowchart LR
-  L{{"lint"}} --> A["after<br/>the code as it is"]
-  A --> B["before<br/>the base's code"]
-  B --> G["bugs<br/>each put back"]
-  G --> M["other lanes<br/>e.g. mixed versions"]
-  M --> E["e2e lanes<br/>sandboxed, screenshots"]
-  E --> R["📋 .evidently/ci/report.md<br/>+ GitHub step summary"]
-
-  classDef evidently fill:#d9a441,stroke:#a8782a,color:#2a1a0c,font-weight:bold
-  classDef file fill:#f6edda,stroke:#a8782a,color:#2a1a0c
-  class L evidently
-  class A,B,G,M,E,R file
-```
+<p align="center"><img src="docs/flow-ci.svg" alt="evidently ci runs lint, then after (the code as it is), before (the base's code), bugs (each put back), other lanes such as mixed versions, e2e lanes (sandboxed, with screenshots), and writes .evidently/ci/report.md and the GitHub step summary" width="640"></p>
 
 It's one model: **rules × lanes × builds.** A **build** is a named version of the repo (`merge-base:origin/main`, `latest-tag:v*`, any ref), checked out in a scratch worktree with an optional build command. A **lane** says how scenarios run: which builds they get (`EVIDENTLY_BUILD_OLD`), which services start first (a local testnet, ready when it prints a JSON line), whether they run in a sandbox (bubblewrap: read-only filesystem, fresh `HOME`, no network, or a dummy interface so apps think they're online while nothing leaves), and whether they take screenshots. A **rule** names its lane with `- lane: mixed` and is judged only on that lane's traces. All of it lives in `evidently/evidently.json`:
 
@@ -380,7 +353,7 @@ A set's `path` may be a folder of `.md` files, read as one set, and a git set is
 
 ## Install and quick start
 
-evidently needs Node.js 20 or later. Its one runtime dependency is the command line parser, [paparam](https://github.com/holepunchto/paparam).
+evidently needs Node.js 20 or later. Its one runtime dependency is the command line parser, [paparam](https://www.npmjs.com/package/paparam).
 
 ```sh
 git clone https://github.com/Drache93/evidently && cd evidently && npm install
@@ -419,7 +392,7 @@ const ref = trace.actor('phone').emit('msg.sent', { id })
 trace.actor('mac').emit('msg.applied', { id }, { cause: ref })
 ```
 
-Developing evidently itself: `npm test` runs the tests under [brittle](https://github.com/holepunchto/brittle), through `test/all.mjs` (after adding a file under `test/`, regenerate it with `npm run test:generate`), and `node scripts/demo.js` re-records the demos above from the real CLI (`node scripts/demo.js debug` for one).
+Developing evidently itself: `npm test` runs the tests under [brittle](https://www.npmjs.com/package/brittle), through `test/all.mjs` (after adding a file under `test/`, regenerate it with `npm run test:generate`), and `node scripts/demo.js` re-records the demos above from the real CLI (`node scripts/demo.js debug` for one).
 
 ## Docs
 

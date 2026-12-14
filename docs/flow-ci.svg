@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912 236" width="912" height="236" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="evidently ci runs in order: lint; after, the code as it is; before, the base code; bugs, each put back; other lanes such as mixed versions; e2e lanes, sandboxed with screenshots; then writes .evidently/ci/report.md and the GitHub step summary">
+  <title>evidently ci runs in order: lint; after, the code as it is; before, the base code; bugs, each put back; other lanes such as mixed versions; e2e lanes, sandboxed with screenshots; then writes .evidently/ci/report.md and the GitHub step summary</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a5a2a"/></marker></defs>
+  <rect width="912" height="236" rx="12" fill="#fbf6ea" stroke="#a8782a" stroke-opacity="0.35"/>
+  <path d="M210,57.0 C230.0,57.0 230.0,57.0 248,57.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M436,57.0 C456.0,57.0 456.0,57.0 474,57.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M662,57.0 C682.0,57.0 682.0,57.0 700,57.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M210,179.0 C230.0,179.0 230.0,179.0 248,179.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M436,179.0 C456.0,179.0 456.0,179.0 474,179.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M795.0,90 V108.0 Q795.0,118.0 785.0,118.0 H127.0 Q117.0,118.0 117.0,128.0 V144" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <polygon points="38,24 196,24 210,57.0 196,90 38,90 24,57.0" fill="#d9a441" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="117.0" y="57.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">lint</text>
+  <rect x="250" y="24" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="343.0" y="47.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">after</text>
+  <text x="343.0" y="68.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">the code as it is</text>
+  <rect x="476" y="24" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="569.0" y="47.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">before</text>
+  <text x="569.0" y="68.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">the base&#x27;s code</text>
+  <rect x="702" y="24" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="795.0" y="47.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">bugs</text>
+  <text x="795.0" y="68.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">each put back</text>
+  <rect x="24" y="146" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="117.0" y="169.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">other lanes</text>
+  <text x="117.0" y="190.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">e.g. mixed versions</text>
+  <rect x="250" y="146" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="343.0" y="169.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">e2e lanes</text>
+  <text x="343.0" y="190.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">sandboxed, screenshots</text>
+  <rect x="476" y="146" width="186" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="569.0" y="169.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">📋 report.md</text>
+  <text x="569.0" y="190.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">+ step summary</text>
+</svg>

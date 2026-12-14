@@ -574,7 +574,7 @@ A second run is compared with the first: a rule that was met and now isn't gets 
 | `evidently hash <trace> [--contract <case>]` | | The strict and causal hashes |
 | `evidently mcp` | | The MCP server over stdio. It writes nothing but protocol to stdout |
 
-The parser is [paparam](https://github.com/holepunchto/paparam), evidently's only dependency.
+The parser is [paparam](https://www.npmjs.com/package/paparam), evidently's only dependency.
 
 - **Help everywhere.** `evidently --help`, `evidently <command> --help` (or `-h`) and `evidently help <command>` print the command's arguments and flags. `evidently help --json` prints them all as JSON.
 - **Strict flags.** An unknown flag, a missing argument or a bad `--mode` exits 2 with one line on stderr and the command's usage. `--rules` is accepted as an alias of `--rule`, and either may be repeated.

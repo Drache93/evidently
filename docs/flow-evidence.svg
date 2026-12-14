@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1378 274" width="1378" height="274" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="requirements.md feeds contract.md; evidently lint checks the contract; seeded scenarios drive the real code and emit event traces; evidently run checks the traces against the contract and writes manifest.md, the evidence; a failing seed goes to evidently replay, step and events, and bugbear">
+  <title>requirements.md feeds contract.md; evidently lint checks the contract; seeded scenarios drive the real code and emit event traces; evidently run checks the traces against the contract and writes manifest.md, the evidence; a failing seed goes to evidently replay, step and events, and bugbear</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a5a2a"/></marker></defs>
+  <rect width="1378" height="274" rx="12" fill="#fbf6ea" stroke="#a8782a" stroke-opacity="0.35"/>
+  <path d="M230,137.0 C249.0,137.0 249.0,137.0 266,137.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M474,137.0 C493.0,137.0 493.0,57.0 510,57.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M474,137.0 C493.0,137.0 493.0,217.0 510,217.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M474,137.0 C652.0,137.0 652.0,137.0 828,137.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M718,217.0 C774.0,217.0 774.0,137.0 828,137.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="725.0" y="166.0" width="98" height="22" rx="4" fill="#fbf6ea"/>
+  <text x="774.0" y="177.0" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-style="italic" fill="#7a5a2a">event traces</text>
+  <path d="M1036,137.0 C1092.0,137.0 1092.0,77.0 1146,77.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M1036,137.0 C1092.0,137.0 1092.0,197.0 1146,197.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <rect x="1036.0" y="156.0" width="112" height="22" rx="4" fill="#fbf6ea"/>
+  <text x="1092.0" y="167.0" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-style="italic" fill="#7a5a2a">a failing seed</text>
+  <rect x="24" y="104" width="206" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="127.0" y="127.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">📋 requirements.md</text>
+  <text x="127.0" y="148.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">acceptance criteria</text>
+  <rect x="268" y="104" width="206" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="371.0" y="127.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">📜 contract.md</text>
+  <text x="371.0" y="148.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">numbered rules + checks</text>
+  <polygon points="526,24 704,24 718,57.0 704,90 526,90 512,57.0" fill="#d9a441" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="615.0" y="57.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">evidently lint</text>
+  <rect x="512" y="184" width="206" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="615.0" y="207.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">🎲 seeded scenarios</text>
+  <text x="615.0" y="228.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">drive the real code</text>
+  <polygon points="844,104 1022,104 1036,137.0 1022,170 844,170 830,137.0" fill="#d9a441" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="933.0" y="137.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">evidently run</text>
+  <rect x="1148" y="44" width="206" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="1251.0" y="67.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">✅ manifest.md</text>
+  <text x="1251.0" y="88.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">the evidence</text>
+  <rect x="1148" y="164" width="206" height="66" rx="8" fill="#f6edda" stroke="#a8782a" stroke-width="1.5"/>
+  <text x="1251.0" y="187.0" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="bold" fill="#2a1a0c">🔁 evidently replay</text>
+  <text x="1251.0" y="208.0" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="normal" fill="#2a1a0c">step · events · 🐻 bugbear</text>
+</svg>
