@@ -1,0 +1,13 @@
+diff --git i/lib/explain.js w/lib/explain.js
+index 9d3f5c5..b52d823 100644
+--- i/lib/explain.js
++++ w/lib/explain.js
+@@ -77,7 +77,7 @@ function clause(node, scope, ctx) {
+     text = node.until ? `Never, until ${P(node.until, 'until')}: ${what}.` : `Never: ${what}.`
+   } else if (node.kind === 'before') {
+     const first = P(node.first, 'first')
+-    text = `Only after ${first}: ${P(node.then, 'then')}.`
++    text = `${capital(first)}, then ${P(node.then, 'then')}.`
+   } else if (node.kind === 'count') text = `${count(node.op, node.n)}: ${P(node.pattern, 'pattern')}.`
+   if (ctx.emit) actor.emit('explain.clause', { parse: ctx.parse, rule: ctx.rule, line: node.line, kind: node.kind, text })
+   return text
