@@ -1,0 +1,13 @@
+diff --git i/lib/explain.js w/lib/explain.js
+index 9d3f5c5..561e2a5 100644
+--- i/lib/explain.js
++++ w/lib/explain.js
+@@ -88,7 +88,7 @@ function list(nodes, scope, ctx, indent, out) {
+   for (const node of nodes) {
+     const inner = new Map(scope)
+     out.push(indent + '- ' + clause(node, inner, ctx))
+-    if (node.kind === 'forall') list(node.body, inner, ctx, indent + '  ', out)
++    if (node.kind === 'forall' && !indent) list(node.body, inner, ctx, indent + '  ', out)
+   }
+ }
+ 
