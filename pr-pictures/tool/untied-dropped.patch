@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index e51e136..acee8c4 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -300,7 +300,7 @@ function pictures(report, rules, { from, images }) {
+     place(groups.also, 'also')
+     out.push('</details>', '')
+   }
+-  if (groups.untied.length) {
++  if (false) {
+     out.push(`<details><summary>Not tied to a rule: ${groups.untied.length} ${groups.untied.length === 1 ? 'picture' : 'pictures'} no rule names</summary>`, '')
+     place(groups.untied, 'untied')
+     out.push('</details>', '')
