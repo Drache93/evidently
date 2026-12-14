@@ -432,4 +432,4 @@ A met rule is evidence that the rule held in the runs proof made, not a guarante
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Provided "as is", without warranties or conditions of any kind.
+Apache-2.0
