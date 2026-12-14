@@ -415,7 +415,7 @@ const ref = trace.actor('phone').emit('msg.sent', { id })
 trace.actor('mac').emit('msg.applied', { id }, { cause: ref })
 ```
 
-Developing evidently itself: `npm test` runs the tests under [brittle](https://github.com/holepunchto/brittle), and `node scripts/demo.js` re-records the demos above from the real CLI (`node scripts/demo.js debug` for one).
+Developing evidently itself: `npm test` runs the tests under [brittle](https://github.com/holepunchto/brittle), through `test/all.mjs` (after adding a file under `test/`, regenerate it with `npm run test:generate`), and `node scripts/demo.js` re-records the demos above from the real CLI (`node scripts/demo.js debug` for one).
 
 ## Docs
 

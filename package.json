@@ -44,7 +44,8 @@
     "lib/"
   ],
   "scripts": {
-    "test": "brittle-node test/*.test.js"
+    "test": "brittle-node test/all.mjs",
+    "test:generate": "brittle-make-test test/all.mjs \"test/*.js\""
   },
   "dependencies": {
     "paparam": "1.15.0"
