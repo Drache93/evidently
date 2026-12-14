@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index e51e136..f59de4c 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -286,7 +286,7 @@ function pictures(report, rules, { from, images }) {
+   }
+   out.push('### What the pictures show', '')
+   if (groups.lead.length) place(groups.lead, 'lead')
+-  const blind = rules.filter((r) => !r.kept && r.noShots)
++  const blind = []
+   if (blind.length) {
+     out.push('No picture:', '')
+     for (const r of blind) {
