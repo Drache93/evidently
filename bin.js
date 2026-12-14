@@ -366,7 +366,10 @@ function lintRows(rules, indent) {
     .map((r) => {
       const tags = [r.inherited ? 'inherit · ' + r.inherited : r.answers ? 'answer · ' + r.answers : null, r.covers.length ? r.covers.join(', ') : null].filter(Boolean).join(' · ')
       const room = s.columns - indent.length - idw - 2 - 6 - 2 - (tags ? tags.length + 2 : 0)
-      return `${indent}${s.bold(r.id)}${' '.repeat(idw - r.id.length)}  ${s.dim(kind(r).padEnd(6))}  ${fit(r.title, Math.max(10, room))}${tags ? '  ' + s.dim(tags) : ''}`
+      // the kind in brass when a check proves the rule, red when nothing does (a gap): lint runs nothing, so never green
+      const k = kind(r)
+      const paint = k === 'gap' || k === '-' ? s.red : s.brass
+      return `${indent}${s.bold(r.id)}${' '.repeat(idw - r.id.length)}  ${paint(k.padEnd(6))}  ${fit(r.title, Math.max(10, room))}${tags ? '  ' + s.dim(tags) : ''}`
     })
     .join('\n')
 }

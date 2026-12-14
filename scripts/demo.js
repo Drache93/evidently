@@ -208,9 +208,9 @@ const CAP_LINE = 21
 const W = Math.ceil(COLS * CHAR_W + PAD * 2)
 
 // Pace: readable, not rushed
-const TYPE = 0.08 // per character typed
-const TYPE_MAX = 4 // a long command types no slower than this in all
-const TYPE_FRAMES = 30 // at most this many frames to type one command
+const TYPE = 0.06 // per character typed
+const TYPE_MAX = 3.5 // a long command types no slower than this in all
+const TYPE_FRAMES = 120 // at most this many frames to type one command: one per character, so typing looks smooth
 const THINK = 1 // after typing, before the output
 const LINE = 0.14 // between output lines
 const CALLOUT = 0.8 // after the output, before the callout
@@ -343,7 +343,7 @@ function render(demo, scenes) {
     els.push({ at: t, svg: `<text class="ctr" x="${W - PAD}" y="20" text-anchor="end">${n + 1} / ${scenes.length}</text>` })
     els.push({ at: t, svg: `<text x="${PAD}" y="${y(0)}"><tspan fill="${MUTED}">${esc('# ' + s.note)}</tspan></text>` })
     t += 0.6
-    // a long command types a few characters per frame, so the file stays small
+    // one character per frame; only a command longer than TYPE_FRAMES types more than one at a time
     const chars = [...s.cmd]
     const step = Math.ceil(chars.length / TYPE_FRAMES)
     const per = Math.min(TYPE, TYPE_MAX / chars.length) * step
