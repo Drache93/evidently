@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index e51e136..bf9c7bd 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -257,7 +257,7 @@ function pictures(report, rules, { from, images }) {
+   const groups = { lead: [], also: [], untied: [] }
+   for (const x of all) {
+     const by = naming(x)
+-    groups[!by.length ? 'untied' : by.some((r) => !r.kept) ? 'lead' : 'also'].push({ x, by })
++    groups[!by.length ? 'untied' : by.length ? 'lead' : 'also'].push({ x, by })
+   }
+   const caption = ({ x, by }) => by.map((r) => `<b>${html(r.id)}</b> ${html(r.title)}`).concat(html(where(x))).join('<br>')
+   const out = []
