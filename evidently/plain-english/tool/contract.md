@@ -270,3 +270,13 @@ never msg.sent {lane: !mixed} on !phone
 - At least once: `sync.requested` happens.
 - Never: the phone sends a message with lane not mixed, not on phone.
 ```
+
+## Bugs
+
+| Bug | From | Caught by |
+| --- | --- | --- |
+| before-backwards | ref before-backwards | EN-07 |
+| meaning-without-fields | ref meaning-without-fields | EN-03, EN-07 |
+| lint-asks-everyone | ref lint-asks-everyone | EN-10 |
+| gap-said | ref gap-said | EN-06 |
+| nested-dropped | ref nested-dropped | EN-01 |
