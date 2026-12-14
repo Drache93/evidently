@@ -24,7 +24,7 @@
 
 ## Install
 
-In Claude Code, the plugin installs the MCP server and the [`proof-contract` skill](skills/proof-contract/SKILL.md) together. The server needs Node.js 20 or later, and nothing else:
+In Claude Code, the plugin installs the MCP server and two skills together: [`proof`](skills/proof/SKILL.md), the workflow from first run to the PR's evidence, and [`proof-contract`](skills/proof-contract/SKILL.md), which writes a contract before any code. The server needs Node.js 20 or later, and nothing else:
 
 ```
 /plugin install proof --marketplace Drache93/proof
@@ -337,7 +337,7 @@ The failing seed reproduces: `proof replay` runs it again and counts the distinc
 
 ## For coding agents
 
-proof is built to sit behind an agent's PR. The [plugin](#install) installs the MCP server and the skill together. Or add the server by hand, from a clone:
+proof is built to sit behind an agent's PR. The [plugin](#install) installs the MCP server and both skills together. Or add the server by hand, from a clone:
 
 ```sh
 claude mcp add proof -- node /path/to/proof/bin-mcp.js
@@ -356,9 +356,9 @@ claude mcp add proof -- node /path/to/proof/bin-mcp.js
 | `proof_events` · `proof_step` · `proof_diff` | Query a trace, see the events around a step, find where two traces part |
 | `proof_cases` | List the cases and their last results |
 
-The server's instructions give the agent a workflow:
+The server's instructions tell the agent when to reach for proof and what it must never do; the [`proof` skill](skills/proof/SKILL.md) has the whole workflow:
 
-1. **Contract first.** The [`proof-contract` skill](skills/proof-contract/SKILL.md) takes a feature or issue to `requirements.md` and a reviewed `contract.md`, linted, before any code. The plugin includes it; without the plugin, install it with `ln -s /path/to/proof/skills/proof-contract ~/.claude/skills/`.
+1. **Contract first.** The [`proof-contract` skill](skills/proof-contract/SKILL.md) takes a feature or issue to `requirements.md` and a reviewed `contract.md`, linted, before any code. The plugin includes it; without the plugin, link both skills: `ln -s /path/to/proof/skills/proof /path/to/proof/skills/proof-contract ~/.claude/skills/`.
 2. **Then code.** `proof_run` before writing code, to save a baseline (for a new feature most rules start not met or can't run), then work until it's green. *Can't run* is not a pass, and neither is a gap: a rule the agent can't check yet is reported, with the check it proposes, never marked human and left. When a rule fails, `proof_replay` its seed, `proof_step` to the failing event, and find out why with bugbear. Fix the code, not the check: a wrong rule is a contract change for a human to review.
 3. **Then evidence.** When the agent fixes a bug a rule should have caught, it adds it under `## Bugs` (`proof_bug_add`). Before calling the PR done, `proof_ci` against the branch it targets: every rule met on every lane, new rules not met before the change, every bug caught. Paste the report, look at its screenshots, and explain every rule that was met before and isn't now. Then `proof_pr` renders the PR's proof block for the user to put in the PR.
 
@@ -425,7 +425,9 @@ Developing proof itself: `npm test` runs the tests under [brittle](https://githu
 
 - [docs/spec.md](docs/spec.md): the trace format, the check language, rule sets, results, bugs and variants, lanes, builds and `proof ci`, the CLI and MCP
 - [examples/linking](examples/linking): the toy contract and scenario used in every demo; `proof run linking --bug lag` (or `--bug no-error-listener`) puts a bug back
+- [skills/proof](skills/proof/SKILL.md): the skill for working on code with a contract: runs, failures, scenarios in any language, ci and the PR's evidence
 - [skills/proof-contract](skills/proof-contract/SKILL.md): the skill that writes requirements and a contract before code
+- [examples/linking-go](examples/linking-go): the same toy with its scenario and trace written in Go, to show a scenario needs nothing from proof
 
 ## Status and disclaimer
 

@@ -1,6 +1,6 @@
 ---
 name: proof-contract
-description: Write the requirements and the executable contract for a feature before any code, for the proof tool. Use when the user gives a feature, issue or acceptance criteria and wants a contract, a test case, rules, or "proof" for it; when starting work on an issue that has no case yet; or when asked to turn requirements into checks. Produces proof/<feature>/requirements.md and a contract.md per part, in the repo the feature lives in, linted with proof. It does not write the feature's code or its scenarios. Also use when a proof rule fails, to find out why.
+description: Write the requirements and the executable contract for a feature before any code, for the proof tool. Use when the user gives a feature, issue or acceptance criteria and wants a contract, a test case, rules, or "proof" for it; when starting work on an issue that has no case yet; or when asked to turn requirements into checks. Produces proof/<feature>/requirements.md and a contract.md per part, in the repo the feature lives in, linted with proof. It does not write the feature's code or its scenarios.
 ---
 
 # Writing requirements and a contract
@@ -196,12 +196,4 @@ Then stop and hand the contract to the user for review: the open questions first
 
 ## 8. When a rule fails
 
-proof says **what** broke: the rule, the scenario, the seed and the event. It doesn't say **why**. That's bugbear's job. Don't guess from the code, and never edit the check to make it pass.
-
-1. **Reproduce.** `proof replay <case> <scenario> <seed> --times 5` (MCP `proof_replay`) reruns the failing seed. One distinct trace means it's deterministic, so every run of that seed is the same run. More than one means something escapes the seed (a real clock, an unseeded random, a race): that's the first finding.
-2. **Find the event.** `proof step` and `proof events --grep` (MCP `proof_step`, `proof_events`) walk the trace to the event the check judged, and what led up to it. The trace shows what the code reported, not why.
-3. **Ask why with bugbear.** `require('bugbear')` once in the code under test or the scenario, put `__bugbear(...)` probes around the step before that event, both sides of the gap, then run the same seed under bugbear: `bugbear run -- proof replay <case> <scenario> <seed>` (or `bugbear_run` with that command). Scenarios inherit the environment, so the probes log to the same run. Read it with `bugbear_query`. Because the seed is replayable, you can probe, rerun and probe again on exactly the same run. In a sandboxed lane, either replay without `--lane` or add the log's folder to the lane's `writable`.
-4. **Fix the code, then rerun the rule** across all its seeds (`proof run <feature> --rules <ID>`), not just the one.
-5. **Keep the bug.** If the fix is one commit, add it under `## Bugs` (`proof_bug_add`) so `proof prove` shows the rule catches it. If no rule caught it, the contract has a gap: propose a rule.
-
-A rule that's wrong, rather than code that's wrong, is a contract amendment for a human to review.
+proof says **what** broke; finding out **why** (replay the seed, step to the event, probe it with bugbear, fix the code) is the **proof** skill's job. Never edit a check to make it pass: a rule that's wrong, rather than code that's wrong, is a contract amendment for a human to review.

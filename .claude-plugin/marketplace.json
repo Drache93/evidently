@@ -8,7 +8,7 @@
     {
       "name": "proof",
       "source": "./",
-      "description": "proof MCP server and the proof-contract skill: write a feature's contract first, then prove it"
+      "description": "proof MCP server and its skills: write a feature's contract first, then prove it"
     }
   ]
 }
