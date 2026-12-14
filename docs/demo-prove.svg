@@ -201,8 +201,8 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','
 <g class="l17" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>git log --oneli<tspan fill="#d9a441">▌</tspan></text></g>
 <g class="l18" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>git log --onelin<tspan fill="#d9a441">▌</tspan></text></g>
 <g class="l19" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>git log --oneline</text></g>
-<g class="l20" opacity="0"><text x="16" y="158"><tspan>55c4215 Save each message as the mac applies it</tspan></text></g>
-<g class="l21" opacity="0"><text x="16" y="177"><tspan>37d8c86 A toy phone-to-mac link</tspan></text></g>
+<g class="l20" opacity="0"><text x="16" y="158"><tspan>0942007 Save each message as the mac applies it</tspan></text></g>
+<g class="l21" opacity="0"><text x="16" y="177"><tspan>2f5d4cd A toy phone-to-mac link</tspan></text></g>
 <g class="l22" opacity="0"><rect x="10" y="198" width="889" height="25" rx="4" fill="#d9a441" fill-opacity="0.14"/><rect x="10" y="198" width="3" height="25" fill="#d9a441"/><text class="call" x="22" y="215">→ A rule that would have passed before the change proves nothing about it.</text></g>
 <g class="l23" opacity="0"><text class="cap" x="26" y="55">The contract lists the bugs its rules exist to catch. LINK-01 is marked as a guard:</text><text class="cap" x="26" y="76">behaviour from before the change that must not break.</text></g>
 <g class="l24" opacity="0"><text class="ctr" x="893" y="20" text-anchor="end">2 / 3</text></g>
@@ -328,7 +328,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','
 <g class="l144" opacity="0"><text x="16" y="367"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">LINK-01</tspan><tspan>           </tspan><tspan font-weight="bold">guard: met before and after</tspan></text></g>
 <g class="l145" opacity="0"><text x="16" y="386"><tspan>                      </tspan><tspan opacity="0.6">guard: dropped connections were handled before the restart fix, and still must be</tspan></text></g>
 <g class="l146" opacity="0"><text x="16" y="405"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">LINK-02</tspan><tspan>           </tspan><tspan font-weight="bold">new: not met before the change</tspan></text></g>
-<g class="l147" opacity="0"><text x="16" y="424"><tspan>                      </tspan><tspan opacity="0.6">not met before: 9 failing: sync seed 1: line 41 `once msg.applied {id: $id}`: 2</tspan></text></g>
+<g class="l147" opacity="0"><text x="16" y="424"><tspan>                      </tspan><tspan opacity="0.6">not met before: 9 failing: sync seed 1: line 42 `once msg.applied {id: $id}`: 2</tspan></text></g>
 <g class="l148" opacity="0"><text x="16" y="443"><tspan>                      </tspan><tspan opacity="0.6">matching, expected == 1, msg.applied on mac (event 8)</tspan></text></g>
 <g class="l149" opacity="0"><text x="16" y="462"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">LINK-03</tspan><tspan>           </tspan><tspan font-weight="bold">guard: met before and after</tspan></text></g>
 <g class="l150" opacity="0"><text x="16" y="481"><tspan>                      </tspan><tspan opacity="0.6">guard: the mac asked for what it lacked after a restart before this change too,</tspan></text></g>
@@ -339,13 +339,13 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','
 <g class="l155" opacity="0"><text x="16" y="576"><tspan fill="#d9a441" font-weight="bold">bugs</tspan><tspan>  </tspan><tspan opacity="0.6">each put back into the code as it is, on its catching rules' lanes</tspan></text></g>
 <g class="l156" opacity="0"><text x="16" y="595"></text></g>
 <g class="l157" opacity="0"><text x="16" y="614"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">lag</tspan><tspan>                caught by LINK-02</tspan></text></g>
-<g class="l158" opacity="0"><text x="16" y="633"><tspan>                       </tspan><tspan opacity="0.6">LINK-02 not met: 9 failing: sync seed 1: line 41 `once msg.applied {id: $id}`: 2</tspan></text></g>
+<g class="l158" opacity="0"><text x="16" y="633"><tspan>                       </tspan><tspan opacity="0.6">LINK-02 not met: 9 failing: sync seed 1: line 42 `once msg.applied {id: $id}`: 2</tspan></text></g>
 <g class="l159" opacity="0"><text x="16" y="652"><tspan>                       </tspan><tspan opacity="0.6">matching, expected == 1, msg.applied on mac (event 8)</tspan></text></g>
 <g class="l160" opacity="0"><text x="16" y="671"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">no-error-listener</tspan><tspan>  caught by LINK-01</tspan></text></g>
 <g class="l161" opacity="0"><text x="16" y="690"><tspan>                       </tspan><tspan opacity="0.6">LINK-01 not met: 10 failing: sync seed 1: exited with 1: Error: Connection reset</tspan></text></g>
 <g class="l162" opacity="0"><text x="16" y="709"><tspan>                       </tspan><tspan opacity="0.6">by peer</tspan></text></g>
 <g class="l163" opacity="0"><text x="16" y="728"><tspan>  </tspan><tspan fill="#8cc26b">✔</tspan><tspan> </tspan><tspan font-weight="bold">renamed-ids</tspan><tspan>        caught by LINK-04 on mixed</tspan></text></g>
-<g class="l164" opacity="0"><text x="16" y="747"><tspan>                       </tspan><tspan opacity="0.6">LINK-04 on mixed not met: 10 failing: compat@mixed seed 1: line 66 `once</tspan></text></g>
+<g class="l164" opacity="0"><text x="16" y="747"><tspan>                       </tspan><tspan opacity="0.6">LINK-04 on mixed not met: 10 failing: compat@mixed seed 1: line 67 `once</tspan></text></g>
 <g class="l165" opacity="0"><text x="16" y="766"><tspan>                       </tspan><tspan opacity="0.6">msg.applied {id: $id} on mac`: 0 matching, expected == 1</tspan></text></g>
 <g class="l166" opacity="0"><text x="16" y="785"></text></g>
 <g class="l167" opacity="0"><text x="16" y="804"><tspan fill="#8cc26b" font-weight="bold">✔ proven: </tspan><tspan fill="#8cc26b">every rule met after the change, 1 new rule not met before it, 3 guards held, 3 of 3 bugs</tspan></text></g>

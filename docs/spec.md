@@ -169,6 +169,31 @@ forall peer.dropped {peer: $p}:
 
 "Applied exactly once" is `once feed.applied {entry: $e}` under a `forall` on the entry. The language is meant to stay this small: a rule it can't express should be split, checked with `check: cmd` or `check: js`, or stays a gap until it can be.
 
+### Plain words
+
+Every check is also put into words a reader who doesn't know the code can review, generated from the check itself, so the words can't drift from what it tests. They're shown by `evidently explain`, and under "What each rule checks" in the manifest and the PR's evidence block. An event reads as its **meaning**, from a column headed `Means` in the contract's Events table, or by its name when it has none:
+
+```markdown
+| Event | Emitted by | Data | Means |
+| --- | --- | --- | --- |
+| `msg.sent` | phone | `id`, `conn` | the phone sends a message |
+| `msg.applied` | mac | `id` | the mac applies a message |
+```
+
+```ruby check
+forall msg.sent {id: $id}:
+  once msg.applied {id: $id}
+```
+
+reads:
+
+```text
+Each time the phone sends a message, from then on:
+- Exactly once: the mac applies a message with the same id.
+```
+
+A meaning is a short clause in the present tense with its subject first ("the mac applies a message"), because the words build sentences from it. The clauses read: `expect` "At least once", `once` "Exactly once", `never` "Never", `never P until Q` "Never, until Q: P", `P before Q` "Only after P: Q", `count` "At most 3 times" and so on; `forall P where Q` "Each time P, if Q before it, from then on:". A variable bound earlier reads "with the same id", a literal "with lane mixed", a negation "with lane not mixed" or "not on phone". The full wording is specified by examples in evidently's own contract, `evidently/plain-english/tool/contract.md`. Lint warns about a Means cell left blank, and says nothing about a contract with no Means column.
+
 ### Results
 
 Each rule gets one result per run:
@@ -540,6 +565,7 @@ A second run is compared with the first: a rule that was met and now isn't gets 
 | `evidently check <case\|contract.md> <trace...> [--rule ID] [--mode]` | `evidently_check` | Checks rules against existing traces, for example from a real run |
 | `evidently replay <case> <scenario>[@<lane>] <seed> [--times n] [--at <ref> \| --bug <name> \| --lane <name>]` | `evidently_replay` | Reruns one seed and returns its trace path and hashes; with `--at` or `--bug`, in that variant; on a lane, with its builds, services and sandbox |
 | `evidently rules <case\|feature> [RULE-ID]` | `evidently_rules` | Every rule set's rules in full (title, fields, body, check) and where each part stands on each: inherited, answered, waived or not answered (see [Rule sets](#rule-sets)) |
+| `evidently explain <case\|feature\|contract.md> [--rule ID,ID]` | `evidently_explain` | Every rule with what its check checks in plain words, generated from the check (see [Plain words](#plain-words)); a gap has none. Events without a meaning are listed |
 | `evidently lint <case\|feature\|contract.md> [--strict]` | `evidently_lint` | Parses a contract and lists its rules, errors and warnings: a gap is a warning, an error with `--strict`. Exits 1 on an error |
 | `evidently step <trace> <n> [--before k --after k]` | `evidently_step` | Events around step n. With a `state` reducer declared in the contract, also the state at that step |
 | `evidently diff <a> <b> [--causal] [--contract <case>]` | `evidently_diff` | The first event where two traces differ, per actor in causal mode. Exits 1 when they differ |

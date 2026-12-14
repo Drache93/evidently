@@ -261,15 +261,15 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','
 <g class="l33" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>sed -n 34,42p linking/contract.<tspan fill="#d9a441">▌</tspan></text></g>
 <g class="l34" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>sed -n 34,42p linking/contract.m<tspan fill="#d9a441">▌</tspan></text></g>
 <g class="l35" opacity="0"><text x="16" y="139"><tspan fill="#d9a441" font-weight="bold">$ </tspan>sed -n 34,42p linking/contract.md</text></g>
-<g class="l36" opacity="0"><text x="16" y="158"><tspan fill="#d9a441" font-weight="bold">### LINK-02: Every message is applied exactly once, even across a restart</tspan></text></g>
-<g class="l37" opacity="0"><text x="16" y="177"><tspan fill="#8c7e6a">- evidence:</tspan><tspan fill="#e8dcc4"> determinism</tspan></text></g>
-<g class="l38" opacity="0"><text x="16" y="196"><tspan fill="#8c7e6a">- scenario:</tspan><tspan fill="#e8dcc4"> sync</tspan></text></g>
-<g class="l39" opacity="0"><text x="16" y="215"><tspan fill="#8c7e6a">- seeds:</tspan><tspan fill="#e8dcc4"> 30</tspan></text></g>
-<g class="l40" opacity="0"><text x="16" y="234"></text></g>
-<g class="l41" opacity="0"><text x="16" y="253"><tspan fill="#8c7e6a">```ruby check</tspan></text></g>
-<g class="l42" opacity="0"><text x="16" y="272"><tspan fill="#c792b8">forall</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#d9a441">msg.sent</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#e8dcc4">{</tspan><tspan fill="#e8dcc4">id</tspan><tspan fill="#e8dcc4">:</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#f2d58a">$id</tspan><tspan fill="#e8dcc4">}</tspan><tspan fill="#e8dcc4">:</tspan></text></g>
-<g class="l43" opacity="0"><text x="16" y="291"><tspan fill="#e8dcc4">  </tspan><tspan fill="#c792b8">once</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#d9a441">msg.applied</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#e8dcc4">{</tspan><tspan fill="#e8dcc4">id</tspan><tspan fill="#e8dcc4">:</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#f2d58a">$id</tspan><tspan fill="#e8dcc4">}</tspan></text></g>
-<g class="l44" opacity="0"><text x="16" y="310"><tspan fill="#8c7e6a">```</tspan></text></g>
+<g class="l36" opacity="0"><text x="16" y="158"></text></g>
+<g class="l37" opacity="0"><text x="16" y="177"><tspan fill="#d9a441" font-weight="bold">### LINK-02: Every message is applied exactly once, even across a restart</tspan></text></g>
+<g class="l38" opacity="0"><text x="16" y="196"><tspan fill="#8c7e6a">- evidence:</tspan><tspan fill="#e8dcc4"> determinism</tspan></text></g>
+<g class="l39" opacity="0"><text x="16" y="215"><tspan fill="#8c7e6a">- scenario:</tspan><tspan fill="#e8dcc4"> sync</tspan></text></g>
+<g class="l40" opacity="0"><text x="16" y="234"><tspan fill="#8c7e6a">- seeds:</tspan><tspan fill="#e8dcc4"> 30</tspan></text></g>
+<g class="l41" opacity="0"><text x="16" y="253"></text></g>
+<g class="l42" opacity="0"><text x="16" y="272"><tspan fill="#8c7e6a">```ruby check</tspan></text></g>
+<g class="l43" opacity="0"><text x="16" y="291"><tspan fill="#c792b8">forall</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#d9a441">msg.sent</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#e8dcc4">{</tspan><tspan fill="#e8dcc4">id</tspan><tspan fill="#e8dcc4">:</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#f2d58a">$id</tspan><tspan fill="#e8dcc4">}</tspan><tspan fill="#e8dcc4">:</tspan></text></g>
+<g class="l44" opacity="0"><text x="16" y="310"><tspan fill="#e8dcc4">  </tspan><tspan fill="#c792b8">once</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#d9a441">msg.applied</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#e8dcc4">{</tspan><tspan fill="#e8dcc4">id</tspan><tspan fill="#e8dcc4">:</tspan><tspan fill="#e8dcc4"> </tspan><tspan fill="#f2d58a">$id</tspan><tspan fill="#e8dcc4">}</tspan></text></g>
 <g class="l45" opacity="0"><rect x="10" y="331" width="889" height="25" rx="4" fill="#d9a441" fill-opacity="0.14"/><rect x="10" y="331" width="3" height="25" fill="#d9a441"/><text class="call" x="22" y="348">→ forall binds $id to each msg.sent; once wants exactly one msg.applied with that id.</text></g>
 <g class="l46" opacity="0"><text class="cap" x="26" y="55">evidently check runs rules against traces you already have: a saved seed, a CI run,</text><text class="cap" x="26" y="76">a real device. This trace is seed 1 of a run with the bug back.</text></g>
 <g class="l47" opacity="0"><text class="ctr" x="893" y="20" text-anchor="end">2 / 3</text></g>
@@ -334,7 +334,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','
 <g class="l106" opacity="0"><text x="16" y="177"></text></g>
 <g class="l107" opacity="0"><text x="16" y="196"><tspan>  </tspan><tspan opacity="0.6">toy-linking@0</tspan></text></g>
 <g class="l108" opacity="0"><text x="16" y="215"><tspan>  </tspan><tspan fill="#e5604c">✘</tspan><tspan> </tspan><tspan font-weight="bold">LINK-02</tspan><tspan>  Every message is applied exactly once, even across a restart</tspan></text></g>
-<g class="l109" opacity="0"><text x="16" y="234"><tspan>             </tspan><tspan opacity="0.6">1 failing: . seed lag-seed-1: line 41 `once msg.applied {id: $id}`: 2 matching, expected ==</tspan></text></g>
+<g class="l109" opacity="0"><text x="16" y="234"><tspan>             </tspan><tspan opacity="0.6">1 failing: . seed lag-seed-1: line 42 `once msg.applied {id: $id}`: 2 matching, expected ==</tspan></text></g>
 <g class="l110" opacity="0"><text x="16" y="253"><tspan>             </tspan><tspan opacity="0.6">1, msg.applied on mac (event 8)</tspan></text></g>
 <g class="l111" opacity="0"><text x="16" y="272"></text></g>
 <g class="l112" opacity="0"><text x="16" y="291"><tspan fill="#e5604c">1 ✘ not met</tspan></text></g>

@@ -408,6 +408,47 @@ function lint({ args, flags }) {
   process.exitCode = l.errors.length ? 1 : 0
 }
 
+// evidently explain <case|feature>: every rule, and what its check checks, in plain words
+function explainRows(rep, indent, only) {
+  const rules = only ? rep.rules.filter((r) => only.includes(r.id)) : rep.rules
+  const idw = Math.max(0, ...rules.map((r) => r.id.length))
+  const pad = indent + ' '.repeat(idw + 2)
+  const width = s.columns - pad.length
+  let t = ''
+  for (const r of rules) {
+    t += `\n${indent}${s.bold(r.id.padEnd(idw))}  ${r.title}${r.inherited ? '  ' + s.dim('inherit · ' + r.inherited) : ''}\n`
+    if (!r.words) {
+      t += pad + s.red('○ gap: nothing checks this yet') + '\n'
+      continue
+    }
+    for (const line of r.words.split('\n')) {
+      // a list line wraps under its own text, past its "- "
+      const lead = /^(\s*(?:- )?)/.exec(line)[1]
+      const hang = ' '.repeat(lead.length)
+      wrap(line.slice(lead.length), Math.max(20, width - lead.length)).forEach((l, i) => (t += pad + (i ? hang : lead) + l + '\n'))
+    }
+  }
+  if (rep.unnamed.length) t += '\n' + indent + s.dim(`${rep.unnamed.length} event${rep.unnamed.length === 1 ? '' : 's'} read by name (no meaning in the Events table's Means column): ${rep.unnamed.join(', ')}`) + '\n'
+  return t
+}
+
+function explainCmd({ args, flags }) {
+  const p = args.case
+  const isFile = fs.existsSync(p) && fs.statSync(p).isFile()
+  const target = isFile ? { kind: 'case', dir: path.dirname(p) } : evidently.runner.resolveTarget(p)
+  const only = ruleIds(flags)
+  const head = (rep) => `${rep.rules.length} rule${rep.rules.length === 1 ? '' : 's'} · ${rep.events} event${rep.events === 1 ? '' : 's'}, ${rep.meanings} with ${rep.meanings === 1 ? 'a meaning' : 'meanings'}`
+  if (target.kind === 'feature') {
+    const f = evidently.feature.loadFeature(target.dirs || target.dir)
+    const parts = f.parts.map((x) => Object.assign({ part: x.name }, evidently.explain.report(x.contract)))
+    out({ feature: f.name, parts }, flags.json, () => title('explain', s.brass(f.name), `feature, ${parts.length} parts`) + parts.map((x) => `\n  ${s.brass(s.bold(x.part))}  ${s.dim(`${x.contract} · ${head(x)}`)}\n` + explainRows(x, '    ', only)).join(''))
+    return
+  }
+  const c = evidently.loadContract(isFile ? p : path.join(target.dir, 'contract.md'))
+  const rep = evidently.explain.report(c)
+  out(rep, flags.json, (v) => title('explain', s.brass(v.contract), head(v)) + explainRows(v, '  ', only))
+}
+
 // evidently rules <case|feature> [RULE-ID]: each rule set's rules in full, and where each part stands
 function rules({ args, flags }) {
   const parts = evidently.runner.targetParts(args.case)
@@ -644,6 +685,15 @@ const commands = [
     flag('--strict', 'Gaps (rules with no check) are errors, not warnings'),
     json(),
     lint
+  ),
+  command(
+    'explain',
+    summary('Every rule, and what its check checks, in plain words'),
+    description("Puts each rule's check into words a reader who doesn't know the code can review,\ngenerated from the check itself. An event reads as its meaning, from a Means column\nin the contract's Events table, or by its name when it has none."),
+    arg('<case|feature|contract.md>', 'Case, feature, or a contract file'),
+    ...ruleFlags(),
+    json(),
+    explainCmd
   ),
   command(
     'events',

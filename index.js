@@ -14,10 +14,11 @@ const lanes = require('./lib/lanes')
 const ci = require('./lib/ci')
 const modules = require('./lib/modules')
 const pr = require('./lib/pr')
+const explain = require('./lib/explain')
 
 // Check one rule's source (or a parsed rule) against one trace's events
 function check(source, events, opts) {
   return evaluate(typeof source === 'string' ? lang.parse(source) : source, events, opts)
 }
 
-module.exports = { lang, check, evaluate, parseContract, loadContract, lintContract, checkRule, traces, runner, manifest, feature, variant, bugs, config, lanes, ci, modules, contract, pr }
+module.exports = { lang, check, evaluate, parseContract, loadContract, lintContract, checkRule, traces, runner, manifest, feature, variant, bugs, config, lanes, ci, modules, contract, pr, explain }

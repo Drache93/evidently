@@ -33,7 +33,7 @@ test("pr: green, from a report for this commit: evidently's output as it prints 
   const md = r.stdout
   t.ok(md.startsWith('<!-- evidently:start -->\n```diff\n  evidently ci  pr · 1 target · lint → after → before (HEAD~1) → bugs → mixed'), 'opens with evidently ci as it prints')
   t.ok(md.includes('\n+   ✔ LINK-02  Every message is applied exactly once, even across a restart\n'), 'met lines are green')
-  t.ok(md.includes('\n+              now     ✔ met · scenario sync · 30 runs\n-              before  ✘ not met · sync seed 1: line 41 `once msg.applied {id: $id}`: 2 matching, expected == 1,\n'), 'how it is met now, and why it failed before')
+  t.ok(md.includes('\n+              now     ✔ met · scenario sync · 30 runs\n-              before  ✘ not met · sync seed 1: line 42 `once msg.applied {id: $id}`: 2 matching, expected == 1,\n'), 'how it is met now, and why it failed before')
   t.ok(md.includes('               bug     catches lag (bugs/lag.patch): put back, this rule fails\n'), 'the bugs it catches')
   t.ok(md.includes('+              before  ✔ met · guard: dropped connections were handled'), 'a guard')
   t.ok(md.includes('+              now     ✔ met · mixed lane · scenario compat · 10 runs\n'), 'a lane')
@@ -55,7 +55,7 @@ test('pr: red shows the failing rule red, says why it fails, and exits 1', (t) =
   t.is(r.code, 1)
   t.ok(r.stdout.includes('\n-   ✘ LINK-02  Every message is applied exactly once, even across a restart\n'), 'not met lines are red')
   t.ok(/\n- ✘ red: \d+ problems? at after/.test(r.stdout))
-  t.ok(r.stdout.includes('-   ✘ LINK-02  Every message is applied exactly once, even across a restart\n-              now     ✘ not met · sync seed 1: line 41 `once msg.applied {id: $id}`'), 'why it fails, under it')
+  t.ok(r.stdout.includes('-   ✘ LINK-02  Every message is applied exactly once, even across a restart\n-              now     ✘ not met · sync seed 1: line 42 `once msg.applied {id: $id}`'), 'why it fails, under it')
 })
 
 test("pr: gaps and rules that can't run show as evidently prints them", (t) => {

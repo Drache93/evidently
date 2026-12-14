@@ -95,6 +95,7 @@ Rules that depend on an answer get `- blocked on: open question N` (can't be dec
 - Mark fields that change between identical runs `(volatile)`: keys, random ids that aren't seeded.
 - Faults and what a scenario reads back through the public API are `sim` events: `fault.offline`, `fault.restart`, `picker.row`. They're the ground truth app events are checked against.
 - Every event a rule uses must be in the table; `evidently lint` refuses anything else.
+- **Give every event a meaning**, in a column headed `Means`: a short clause in the present tense with its subject first, "the mac applies a message", "a device restarts". evidently builds plain-English words for each check from these (`evidently explain`), for a reviewer who doesn't read checks. Lint warns about a blank Means cell.
 
 ## 5. Rules
 
@@ -190,9 +191,11 @@ Once the code is written, `evidently ci --base origin/main` is the check before 
 
 When the PR is ready, `evidently pr` (MCP `evidently_pr`) renders its evidence block from the ci report for that commit: evidently's own output at the top of the PR (every rule after the change, before it, and each known bug put back), the screenshots, and why each new rule failed before. Show it to the user, who decides whether it goes in the PR (`evidently pr --evidence evidently-evidence --update <owner>/<repo>#<n>`); don't write PR text about evidently by hand. That's why rule titles are worded for a reviewer: they're what the reviewer reads.
 
+Then read `evidently explain <feature>` (MCP `evidently_explain`) as the reviewer will: each rule's title, and under it what its check checks, in words generated from the check. **Where the words don't say what the title claims, the check is wrong or the title is**: fix it before handing the contract over. A meaning that reads badly in a sentence is a meaning to rewrite.
+
 `lint` must show no errors: every AC covered, every answer-set rule answered or waived, every check parses, every event declared, every check has a scenario. Warnings for blocked rules are expected until the open questions are answered.
 
-Then stop and hand the contract to the user for review: the open questions first, then the rules. Don't start scenarios or code in the same pass. A rule that turns out to be wrong later is changed by amending the contract with review, never by editing a check to make it pass.
+Then stop and hand the contract to the user for review: the open questions first, then the rules, each with its words from `evidently explain`. Don't start scenarios or code in the same pass. A rule that turns out to be wrong later is changed by amending the contract with review, never by editing a check to make it pass.
 
 ## 8. When a rule fails
 

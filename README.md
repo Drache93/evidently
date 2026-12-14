@@ -94,6 +94,8 @@ forall msg.sent {id: $id}:
 - **The fields say how it's proven:** by the `sync` scenario, over 30 seeds. `evidence:` names the kind of evidence (`determinism`, `internals` or `real-run`; `human` marks a rule with no check yet, a gap).
 - **The check is a few lines over events:** for every `msg.sent`, bind `$id`, and require exactly one `msg.applied` with that id. If no `msg.sent` ever happens, the rule is *can't run*, not met: **a rule never passes vacuously.**
 
+**Every check also reads in plain words**, for a reviewer who doesn't read checks: `evidently explain linking` prints, under LINK-02, *"Each time the phone sends a message, from then on: exactly once, the mac applies a message with the same id."* The words are generated from the check, from what each event means (a `Means` column in the contract's Events table), so they can't drift from what it tests; the manifest and the PR's evidence block show them too. A rule whose words don't say what its title claims has a check or a title to fix. See [docs/spec.md](docs/spec.md#plain-words).
+
 The check language is deliberately small: `expect`, `once`, `never`, `never … until`, `before` and `count`, under `forall … where` scopes. Rules can instead be a command (`check: cmd`), path coverage (`check: paths`), or a chaos run (`check: chaos`). A rule written as `evidence: human` with no check is a **gap**: it counts as not met, and closes when its check is written. See [docs/spec.md](docs/spec.md#3-rules).
 
 ## Scenarios, traces and rules: why this proves more than a test
@@ -134,7 +136,7 @@ And what `evidently run` reports:
 
 ```text
 ✘ LINK-02  Every message is applied exactly once, even across a restart
-           9 failing: sync seed 1: line 41 `once msg.applied {id: $id}`: 2 matching,
+           9 failing: sync seed 1: line 42 `once msg.applied {id: $id}`: 2 matching,
            expected == 1, msg.applied on mac (event 8)
 ```
 
@@ -180,7 +182,7 @@ Here is the manifest from the run above, as GitHub renders it:
 > | Rule | Status | Evidence |
 > | --- | --- | --- |
 > | LINK-01 A dropped connection is handled, closed once, and then left alone | ✅ met | 10 runs |
-> | LINK-02 Every message is applied exactly once, even across a restart | ❌ not met | 9 failing: sync seed 1: line 41 `once msg.applied {id: $id}`: 2 matching, expected == 1, msg.applied on mac (event 8) |
+> | LINK-02 Every message is applied exactly once, even across a restart | ❌ not met | 9 failing: sync seed 1: line 42 `once msg.applied {id: $id}`: 2 matching, expected == 1, msg.applied on mac (event 8) |
 > | LINK-03 A restarted mac asks once for what it hasn't saved | ✅ met | 10 runs |
 >
 > ✅ 2 met, ❌ 1 not met
@@ -341,6 +343,7 @@ claude mcp add evidently -- node /path/to/evidently/bin-mcp.js
 
 | Tool | Does |
 | :-- | :-- |
+| `evidently_explain` | Every rule with what its check checks, in plain words generated from the check: for a reviewer who doesn't read checks |
 | `evidently_lint` | Check a contract before any code: syntax, scenarios, acceptance criteria no rule covers, unused events, gaps (errors with `strict`) |
 | `evidently_run` | Run the scenarios, check every rule, write the manifest, return each failure with its seed and each gap; with `at` or `bug`, as a variant |
 | `evidently_ci` | The green that counts: lint, after, before, bugs and every lane of a ci profile, one report, screenshot paths |
@@ -394,6 +397,7 @@ In your own repo:
 ```sh
 evidently cases                                  # every case and its last result
 evidently lint my-feature                        # check a feature before code: AC coverage, rule sets, links, events
+evidently explain my-feature                     # every rule's check in plain words, for review
 evidently run my-feature                         # run every part's scenarios, one manifest
 evidently run my-feature/core --rule CORE-02     # one part, one rule
 evidently prove my-feature --base origin/main    # after, before and every known bug

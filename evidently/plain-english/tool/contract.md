@@ -29,16 +29,16 @@ Every check put into plain words that someone who doesn't know the code (a PM) c
 
 | Event | Emitted by | Data | Means |
 | --- | --- | --- | --- |
-| `rule.generated` | sim | `rule`, `checked` (true, false for a gap) | the scenario writes a rule into the contract it made |
-| `meaning.generated` | sim | `type`, `meaning` (`given`, `blank`, `nocolumn`) | the scenario declares an event, with a meaning, a blank Means cell, or in a contract with no Means column |
-| `example.expected` | sim | `rule`, `words` | the scenario reads an example and the words it must produce |
-| `check.clause` | evidently | `parse`, `rule`, `line`, `kind` | evidently reads a clause of a check |
-| `check.pattern` | evidently | `parse`, `rule`, `line`, `slot`, `type` | evidently reads an event pattern in a clause |
+| `rule.generated` | sim | `rule`, `checked` (true, false for a gap) | the scenario writes a rule |
+| `meaning.generated` | sim | `type`, `meaning` (`given`, `blank`, `nocolumn`) | the scenario declares an event |
+| `example.expected` | sim | `rule`, `words` | the scenario reads an example |
+| `check.clause` | evidently | `parse`, `rule`, `line`, `kind` | evidently reads a clause |
+| `check.pattern` | evidently | `parse`, `rule`, `line`, `slot`, `type` | evidently reads an event in a clause |
 | `explain.clause` | evidently | `parse`, `rule`, `line`, `kind`, `text` | evidently puts a clause into words |
-| `explain.pattern` | evidently | `parse`, `rule`, `line`, `slot`, `type`, `words` (`meaning`, `name`, `any`) | evidently puts an event pattern into words |
-| `explain.rule` | evidently | `parse`, `rule`, `words` | evidently puts a whole check into words |
-| `explain.shown` | evidently | `rule`, `surface` (`manifest`, `pr`, `explain`) | evidently shows a rule's words to a reader |
-| `lint.warned` | evidently | `code`, `type` | lint warns about the contract |
+| `explain.pattern` | evidently | `parse`, `rule`, `line`, `slot`, `type`, `words` (`meaning`, `name`, `any`) | evidently puts an event into words |
+| `explain.rule` | evidently | `parse`, `rule`, `words` | evidently puts a check into words |
+| `explain.shown` | evidently | `rule`, `surface` (`manifest`, `pr`, `explain`) | a reader is shown a rule's words |
+| `lint.warned` | evidently | `code`, `type` | lint warns |
 
 `parse` counts the contracts parsed in the process (0, 1, 2…), so events from two parses of the same contract don't meet. `slot` says which pattern of a clause it is: `anchor`, `where`, `pattern`, `until`, `first` or `then`.
 

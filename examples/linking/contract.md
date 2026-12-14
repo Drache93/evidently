@@ -4,16 +4,17 @@ A toy phone-to-mac link ([link.js](link.js)), with the shape of two bugs a real 
 
 ## Events
 
-| Event | Emitted by | Data |
-| --- | --- | --- |
-| `conn.opened` | phone | `conn`, `peer` |
-| `conn.error_handled` | phone | `conn` |
-| `conn.closed` | phone | `conn` |
-| `msg.sent` / `msg.resent` | phone | `id`, `conn` |
-| `msg.applied` | mac | `id` |
-| `sync.requested` | mac | `have` |
-| `fault.drop` | sim | `conn` |
-| `fault.restart` | sim | `device` |
+| Event | Emitted by | Data | Means |
+| --- | --- | --- | --- |
+| `conn.opened` | phone | `conn`, `peer` | the phone opens a connection |
+| `conn.error_handled` | phone | `conn` | the phone handles the connection's error |
+| `conn.closed` | phone | `conn` | the phone closes the connection |
+| `msg.sent` | phone | `id`, `conn` | the phone sends a message |
+| `msg.resent` | phone | `id`, `conn` | the phone sends a message again |
+| `msg.applied` | mac | `id` | the mac applies a message |
+| `sync.requested` | mac | `have` | the mac asks for what it hasn't saved |
+| `fault.drop` | sim | `conn` | the connection drops |
+| `fault.restart` | sim | `device` | a device restarts |
 
 ## Rules
 
