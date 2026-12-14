@@ -1,0 +1,14 @@
+{
+  "name": "proof",
+  "description": "proof: executable contracts for pull requests, for Claude Code",
+  "owner": {
+    "name": "Drache93"
+  },
+  "plugins": [
+    {
+      "name": "proof",
+      "source": "./",
+      "description": "proof MCP server and the proof-contract skill: write a feature's contract first, then prove it"
+    }
+  ]
+}

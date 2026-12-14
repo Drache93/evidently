@@ -326,10 +326,16 @@ The failing seed reproduces: `proof replay` runs it again and counts the distinc
 
 ## For coding agents
 
-proof is built to sit behind an agent's PR. Add the MCP server:
+proof is built to sit behind an agent's PR. In Claude Code, the plugin installs the MCP server and the [`proof-contract` skill](skills/proof-contract/SKILL.md) together:
+
+```
+/plugin install proof --marketplace Drache93/proof
+```
+
+(On older Claude Code: `/plugin marketplace add Drache93/proof`, then `/plugin install proof@proof`.) The server needs only Node.js 20 or later, with no `npm install`. Or add the server by hand, from a clone:
 
 ```sh
-claude mcp add proof -- node /path/to/proof/bin.js mcp
+claude mcp add proof -- node /path/to/proof/bin-mcp.js
 ```
 
 | Tool | Does |
@@ -347,7 +353,7 @@ claude mcp add proof -- node /path/to/proof/bin.js mcp
 
 The server's instructions give the agent a workflow:
 
-1. **Contract first.** The [`proof-contract` skill](skills/proof-contract/SKILL.md) takes a feature or issue to `requirements.md` and a reviewed `contract.md`, linted, before any code. Install it with `ln -s /path/to/proof/skills/proof-contract ~/.claude/skills/`.
+1. **Contract first.** The [`proof-contract` skill](skills/proof-contract/SKILL.md) takes a feature or issue to `requirements.md` and a reviewed `contract.md`, linted, before any code. The plugin includes it; without the plugin, install it with `ln -s /path/to/proof/skills/proof-contract ~/.claude/skills/`.
 2. **Then code.** `proof_run` before writing code, to save a baseline (for a new feature most rules start not met or can't run), then work until it's green. *Can't run* is not a pass, and neither is a gap: a rule the agent can't check yet is reported, with the check it proposes, never marked human and left. When a rule fails, `proof_replay` its seed, `proof_step` to the failing event, and find out why with bugbear. Fix the code, not the check: a wrong rule is a contract change for a human to review.
 3. **Then evidence.** When the agent fixes a bug a rule should have caught, it adds it under `## Bugs` (`proof_bug_add`). Before calling the PR done, `proof_ci` against the branch it targets: every rule met on every lane, new rules not met before the change, every bug caught. Paste the report, look at its screenshots, and explain every rule that was met before and isn't now. Then `proof_pr` renders the PR's proof block for the user to put in the PR.
 
