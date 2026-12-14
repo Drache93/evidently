@@ -1,0 +1,5 @@
+{
+  "command": "node {scenarios}/{scenario}.js",
+  "scenarios": "../../../test/evidently",
+  "cwd": "../../.."
+}
