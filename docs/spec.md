@@ -497,7 +497,7 @@ A scenario is any command that drives the real code under test and writes a trac
 
 Contracts: myapp-core@0, jobs-offline-core@0 · evidently 0.1 · trace v1
 
-| Rule | Status | Evidently |
+| Rule | Status | Evidence |
 | --- | --- | --- |
 | JOB-04 choice is per device, not synced | ✅ met | 50 seeds, causal hash 3e1a… |
 | JOB-07 offline target waits | ❌ not met | seed 12: run.started on phone before device.online (event 31) |

@@ -29,7 +29,7 @@
 
 ## Install
 
-In Claude Code, the plugin installs the MCP server and two skills together: [`evidently`](skills/evidently/SKILL.md), the workflow from first run to the PR's evidence, and [`evidently-contract`](skills/evidently-contract/SKILL.md), which writes a contract before any code. The server needs Node.js 20 or later, and nothing else:
+In Claude Code, the plugin installs the MCP server and two skills together: [`evidently`](skills/evidently/SKILL.md), the workflow from first run to the evidence, and [`evidently-contract`](skills/evidently-contract/SKILL.md), which writes a contract before any code. The server needs Node.js 20 or later, and nothing else:
 
 ```
 /plugin install evidently --marketplace Drache93/evidently
@@ -39,15 +39,18 @@ In Claude Code, the plugin installs the MCP server and two skills together: [`ev
 
 ## Why evidently
 
-A pull request says *"handles reconnects"*, *"applies each message once"*, *"fixed the race"*. Whether a person or a coding agent wrote it, those claims are hard to check:
+A change claims *"handles reconnects"*, *"applies each message once"*, *"fixed the race"*. Whether a person or a coding agent made it, those claims are theories until something checks them, and they're hard to check:
 
 - 🫥 **Tests pass vacuously.** A check that nothing was applied twice passes just as well when nothing was sent at all.
 - 🎲 **Distributed bugs are flaky.** A drop or a restart at the wrong moment fails one run in thirty, and nobody can make it fail again.
 - 📝 **The requirements drift.** What was agreed lives in an issue; what was tested lives in the code; nothing joins them.
 
-evidently joins them. The rules are written first, as a markdown **contract**. Each rule is checked against the **event traces** of seeded scenario runs, or by a command, or by path coverage. A rule nothing checks yet is a **gap**, reported as not met until its check is written. The result is a **manifest** the PR carries: which rules are met, which aren't (with the seed and the event that broke them), and which no run could prove.
+evidently joins them. The rules are written first, as a markdown **contract**. Each rule is checked against the **event traces** of seeded scenario runs, or by a command, or by path coverage. A rule nothing checks yet is a **gap**, reported as not met until its check is written. The result is a **manifest**, the evidence for every claim: which rules are met, which aren't (with the seed and the event that broke them), and which no run could prove. It goes wherever the claim is made: a PR, a release, a nightly CI job, a review.
 
-It's the sibling of [bugbear](https://github.com/Drache93/bugbear): **evidently says what broke, bugbear shows why.**
+Every Holmes needs a Watson, and evidently's is [bugbear](https://github.com/Drache93/bugbear): the chronicler that writes down what the program actually did at runtime. **evidently says what broke, bugbear shows why.**
+
+> *"I am lost without my Boswell."*<br>
+> <sub>Sherlock Holmes, of Watson, <i>A Scandal in Bohemia</i></sub>
 
 ## How it works
 
@@ -58,7 +61,7 @@ flowchart LR
   C --> S["🎲 seeded scenarios<br/>drive the real code"]
   S -->|event traces| P{{"evidently run"}}
   C --> P
-  P --> M["✅ manifest.md<br/>evidence on the PR"]
+  P --> M["✅ manifest.md<br/>the evidence"]
   P -.->|a failing seed| D["🔁 evidently replay / step / events<br/>🐻 bugbear"]
 
   classDef evidently fill:#d9a441,stroke:#a8782a,color:#2a1a0c,font-weight:bold
@@ -69,7 +72,7 @@ flowchart LR
 
 1. **Contract first.** Requirements and rules are written and reviewed before any code, ideally by someone (or some agent) that won't write the code. `evidently lint` checks them on their own.
 2. **Scenarios emit traces.** A scenario drives the real code and records events (`msg.sent`, `msg.applied`, `fault.drop`…) through `evidently/trace`, a tiny emitter with no dependencies. Every choice goes through a seeded RNG, so a seed is a run you can replay.
-3. **`evidently run` checks every rule** on every seed, compares with the baseline, and writes `.evidently/manifest.md` for the PR.
+3. **`evidently run` checks every rule** on every seed, compares with the baseline, and writes the evidence to `.evidently/manifest.md`.
 
 ## A contract in 30 seconds
 
@@ -87,8 +90,8 @@ forall msg.sent {id: $id}:
 ```
 ````
 
-- **The heading is the claim.** `LINK-02` is the ID the manifest, the PR and the review all use.
-- **The fields say how it's proven:** by the `sync` scenario, over 30 seeds. `evidently:` names the kind of evidence (`determinism`, `internals` or `real-run`; `human` marks a rule with no check yet, a gap).
+- **The heading is the claim.** `LINK-02` is the ID the manifest, the reports and the review all use.
+- **The fields say how it's proven:** by the `sync` scenario, over 30 seeds. `evidence:` names the kind of evidence (`determinism`, `internals` or `real-run`; `human` marks a rule with no check yet, a gap).
 - **The check is a few lines over events:** for every `msg.sent`, bind `$id`, and require exactly one `msg.applied` with that id. If no `msg.sent` ever happens, the rule is *can't run*, not met: **a rule never passes vacuously.**
 
 The check language is deliberately small: `expect`, `once`, `never`, `never … until`, `before` and `count`, under `forall … where` scopes. Rules can instead be a command (`check: cmd`), path coverage (`check: paths`), or a chaos run (`check: chaos`). A rule written as `evidence: human` with no check is a **gap**: it counts as not met, and closes when its check is written. See [docs/spec.md](docs/spec.md#3-rules).
@@ -141,9 +144,9 @@ Read the trace and the bug is plain: `m0` is applied at event 3, the mac restart
 
 - 🎲 **Many orderings, not one.** Each scenario runs over many seeds, and with `"chaos": true` again with faults injected. A rule must hold on every run.
 - 🔁 **Every failure is replayable.** The manifest names the seed. `evidently replay` reruns it and confirms it reproduces; `evidently step` and `evidently events` show what led up to it.
-- 🫥 **No vacuous passes.** "Never applied twice" proves nothing if nothing was sent. When a rule's events never happened in any run, it comes back *can't run*, not met.
+- 🫥 **No vacuous passes.** "Never applied twice" proves nothing if nothing was sent. Like the dog that did nothing in the night-time, an event that never happened is a clue, not an all-clear: the rule comes back *can't run*, not met.
 - 🧱 **Rules cross scenarios.** "Applied exactly once" is checked on every scenario's trace, including ones written for other rules.
-- 📜 **The judgement is reviewable.** Rules live in the contract, so weakening one is a visible change in the PR, not an edited assertion in a test file.
+- 📜 **The judgement is reviewable.** Rules live in the contract, so weakening one is a visible change to the contract, not an edited assertion in a test file.
 
 ### Levels: the same rules, more and more real
 
@@ -155,7 +158,7 @@ A feature usually has scenarios at more than one level, and the same contract ju
 | Integration | several real components, a local network | external services | ordering, faults, convergence, under chaos |
 | End to end | the real app, as a user drives it | nothing, or almost nothing | that it all fits, with screenshots as evidence |
 
-**The honest limit:** evidence is only as good as the events. An event emitted by the code at the branch it describes is strong. An event a scenario records about what it observed is only as trustworthy as that scenario's code, which is why scenarios are reviewed code in the PR like everything else.
+**The honest limit:** evidence is only as good as the events. An event emitted by the code at the branch it describes is strong. An event a scenario records about what it observed is only as trustworthy as that scenario's code, which is why scenarios are reviewed code like everything else.
 
 ## What a rule can come back as
 
@@ -168,13 +171,13 @@ A feature usually has scenarios at more than one level, and the same contract ju
 | 🚧 **gap** | `○` | The rule has no check (`evidence: human`), so nothing proves it: counted as not met, and it fails `evidently ci`. Close it by writing a check: a check block over events, a `check: cmd`, or a check on screenshots or e2e evidence |
 | ➖ **waived** | `–` | Waived in the contract, with a reason a reviewer can disagree with |
 
-Here is the manifest from the run above, as GitHub renders it in a PR:
+Here is the manifest from the run above, as GitHub renders it:
 
 > ## Evidence
 >
 > Contract: toy-linking@0 · evidently 0.1.0 · trace v1 · strict order · 10 scenario runs · variant bug-lag
 >
-> | Rule | Status | Evidently |
+> | Rule | Status | Evidence |
 > | --- | --- | --- |
 > | LINK-01 A dropped connection is handled, closed once, and then left alone | ✅ met | 10 runs |
 > | LINK-02 Every message is applied exactly once, even across a restart | ❌ not met | 9 failing: sync seed 1: line 41 `once msg.applied {id: $id}`: 2 matching, expected == 1, msg.applied on mac (event 8) |
@@ -213,7 +216,7 @@ Every variant runs in a scratch `git worktree` under the OS temp folder: the cur
 
 <img src="docs/demo-prove.svg" alt="A recorded terminal session: git log shows the fix commit and the commit before it; the contract's Bugs table lists lag and no-error-listener; evidently prove linking --base HEAD~1 shows every rule met after, LINK-01 as a guard met before and after, LINK-02 not met before the change, and each bug caught by the rule that claims it" width="900">
 
-`evidently prove` writes one manifest with a section for each, ready for the PR:
+`evidently prove` writes one manifest with a section for each:
 
 > ### Before the change (HEAD~1)
 >
@@ -237,7 +240,7 @@ It exits 1 when a rule isn't met after, a guard isn't met before, or a bug is mi
 
 ## CI: one command
 
-A PR needs more than one run: the contract linted, every rule met, the rules shown to fail before the change and with each known bug, and, for a repo whose state outlives a version, the last release and this one run together. `evidently ci` runs all of it in a fixed order, stops at the first stage that fails, and writes one report.
+Proving a change takes more than one run: the contract linted, every rule met, the rules shown to fail before the change and with each known bug, and, for a repo whose state outlives a version, the last release and this one run together. `evidently ci` runs all of it in a fixed order, stops at the first stage that fails, and writes one report.
 
 ```mermaid
 flowchart LR
@@ -272,7 +275,7 @@ It's one model: **rules × lanes × builds.** A **build** is a named version of 
 }
 ```
 
-A lane that can't run here (no tag to build, no bubblewrap, a scenario that exits 77) says so as *can't run*, with the reason, and doesn't fail the PR. A **gap** does: a rule with no check fails the stage of its lane (after, by default), and the verdict counts gaps apart from failures (`✘ red: 1 problem, 2 gaps at after`). Scenarios and `check: cmd` rules get `EVIDENTLY_BASE`, the ref the run compares against (`--base`, the profile's `base`, else `origin/HEAD`), so a repo rule like `git log ${EVIDENTLY_BASE:-origin/main}..HEAD` judges a stacked PR against the branch below it. A nightly run with fresh random seeds pins any seed that fails in `pinned-seeds.json`, and every run after runs it too. Exit codes: 0 green, 1 a rule not met or a gap, regressed, a guard broken or a bug missed, 2 a usage or config error.
+A lane that can't run here (no tag to build, no bubblewrap, a scenario that exits 77) says so as *can't run*, with the reason, and doesn't fail the run. A **gap** does: a rule with no check fails the stage of its lane (after, by default), and the verdict counts gaps apart from failures (`✘ red: 1 problem, 2 gaps at after`). Scenarios and `check: cmd` rules get `EVIDENTLY_BASE`, the ref the run compares against (`--base`, the profile's `base`, else `origin/HEAD`), so a repo rule like `git log ${EVIDENTLY_BASE:-origin/main}..HEAD` judges a stacked PR against the branch below it. A nightly run with fresh random seeds pins any seed that fails in `pinned-seeds.json`, and every run after runs it too. Exit codes: 0 green, 1 a rule not met or a gap, regressed, a guard broken or a bug missed, 2 a usage or config error.
 
 <img src="docs/demo-ci.svg" alt="A recorded terminal session: the example's evidently.json with a build, a mixed lane and a pr profile; evidently ci runs lint, after, before, bugs and mixed, each stage green, and writes .evidently/ci/report.md; then the lag bug is put back and evidently ci stops at after with LINK-02 not met, skipping the rest" width="900">
 
@@ -290,9 +293,9 @@ In GitHub Actions:
 
 The report lands in the job summary (`$GITHUB_STEP_SUMMARY`).
 
-### 🧾 The PR's evidence block
+### 🧾 Evidence in a pull request
 
-`evidently pr` puts evidently's own output at the top of the PR: the ci stages, every rule after the change, before it, and each known bug put back, exactly as the terminal shows it. With `--evidence <branch>` it's drawn as a terminal image, committed with the screenshots to a branch of their own, so the PR shows both inline. Under it, folded: why each new rule failed before the change, with the trace events from that run, and the evidence each passing check judged. It refuses a report for another commit, and the same report always gives the same block, so CI can keep it current on every push:
+When the change is a PR, `evidently pr` puts evidently's own output at the top of it: the ci stages, every rule after the change, before it, and each known bug put back, exactly as the terminal shows it. With `--evidence <branch>` it's drawn as a terminal image, committed with the screenshots to a branch of their own, so the PR shows both inline. Under it, folded: why each new rule failed before the change, with the trace events from that run, and the evidence each passing check judged. It refuses a report for another commit, and the same report always gives the same block, so CI can keep it current on every push:
 
 ```sh
 evidently pr --from .evidently/ci/report.json --evidence evidently-evidence --update <owner>/<repo>#<n> --yes
@@ -300,19 +303,7 @@ evidently pr --from .evidently/ci/report.json --evidence evidently-evidence --up
 
 It replaces only what's between its markers in the PR body (at the top when there are none). Without `--yes` it prints the diff and pushes nothing.
 
-### Also proven
-
-**LINK-01: A dropped connection is handled, closed once, and then left alone**  ✅
-proven by LINK-01 on sync · 30 runs
-↳ before this change: guard held ✅
-
-<details><summary>Evidence: the trace events each check judged</summary> … </details>
-<details><summary>Not proven here: 1 rule waived</summary> … </details>
-
-Review `evidently/linking/app/contract.md` first: if the rules say the right thing and they're green, the change is proven.
-<!-- evidently:end -->
-```
- The full workflow, the sandbox and every field are in [docs/spec.md](docs/spec.md#3d-lanes-builds-and-ci).
+The full workflow, the sandbox and every field are in [docs/spec.md](docs/spec.md#3d-lanes-builds-and-ci).
 
 ## Tour
 
@@ -332,7 +323,7 @@ The failing seed reproduces: `evidently replay` runs it again and counts the dis
 
 ### ✅ The evidence: cases and the manifest
 
-`evidently cases` lists every case and its last result; `.evidently/manifest.md` is what goes in the PR. Add `.evidently/` to the repo's `.gitignore`: `evidently lint` warns until it's there.
+`evidently cases` lists every case and its last result; `.evidently/manifest.md` is the evidence to share, in a PR or anywhere else. Add `.evidently/` to the repo's `.gitignore`: `evidently lint` warns until it's there.
 
 <img src="docs/demo-manifest.svg" alt="A recorded terminal session: evidently cases shows the linking case and its last run, then the manifest markdown with a status emoji per rule, the rules before the change, and the bugs they catch" width="900">
 
@@ -364,8 +355,8 @@ claude mcp add evidently -- node /path/to/evidently/bin-mcp.js
 The server's instructions tell the agent when to reach for evidently and what it must never do; the [`evidently` skill](skills/evidently/SKILL.md) has the whole workflow:
 
 1. **Contract first.** The [`evidently-contract` skill](skills/evidently-contract/SKILL.md) takes a feature or issue to `requirements.md` and a reviewed `contract.md`, linted, before any code. The plugin includes it; without the plugin, link both skills: `ln -s /path/to/evidently/skills/evidently /path/to/evidently/skills/evidently-contract ~/.claude/skills/`.
-2. **Then code.** `evidently_run` before writing code, to save a baseline (for a new feature most rules start not met or can't run), then work until it's green. *Can't run* is not a pass, and neither is a gap: a rule the agent can't check yet is reported, with the check it proposes, never marked human and left. When a rule fails, `evidently_replay` its seed, `evidently_step` to the failing event, and find out why with bugbear. Fix the code, not the check: a wrong rule is a contract change for a human to review.
-3. **Then evidence.** When the agent fixes a bug a rule should have caught, it adds it under `## Bugs` (`evidently_bug_add`). Before calling the PR done, `evidently_ci` against the branch it targets: every rule met on every lane, new rules not met before the change, every bug caught. Paste the report, look at its screenshots, and explain every rule that was met before and isn't now. Then `evidently_pr` renders the PR's evidence block for the user to put in the PR.
+2. **Then code.** `evidently_run` before writing code, to save a baseline (for a new feature most rules start not met or can't run), then work until it's green. *Can't run* is not a pass, and neither is a gap: a rule the agent can't check yet is reported, with the check it proposes, never marked human and left. When a rule fails, `evidently_replay` its seed, `evidently_step` to the failing event, and find out why with bugbear, its Watson. Fix the code, not the check: a wrong rule is a contract change for a human to review.
+3. **Then evidence.** When the agent fixes a bug a rule should have caught, it adds it under `## Bugs` (`evidently_bug_add`). Before calling the change done, `evidently_ci` against the branch it targets: every rule met on every lane, new rules not met before the change, every bug caught. Paste the report, look at its screenshots, and explain every rule that was met before and isn't now. Then `evidently_pr` renders the PR's evidence block for the user to put in the PR.
 
 ## Rule sets, and features across repos
 
@@ -407,7 +398,7 @@ evidently run my-feature                         # run every part's scenarios, o
 evidently run my-feature/core --rule CORE-02     # one part, one rule
 evidently prove my-feature --base origin/main    # after, before and every known bug
 evidently run my-feature --lane mixed            # the rules on one lane, with its builds, services and sandbox
-evidently ci --base origin/main                  # before the PR is done: every stage, one report
+evidently ci --base origin/main                  # before calling a change done: every stage, one report
 evidently bug add my-feature/core lost-ack --fix 3e1a9c0 --caught-by CORE-02
 evidently run my-feature --json                  # machine-readable, never coloured
 evidently --help                                 # every command; evidently <command> --help for its flags
@@ -430,7 +421,7 @@ Developing evidently itself: `npm test` runs the tests under [brittle](https://g
 
 - [docs/spec.md](docs/spec.md): the trace format, the check language, rule sets, results, bugs and variants, lanes, builds and `evidently ci`, the CLI and MCP
 - [examples/linking](examples/linking): the toy contract and scenario used in every demo; `evidently run linking --bug lag` (or `--bug no-error-listener`) puts a bug back
-- [skills/evidently](skills/evidently/SKILL.md): the skill for working on code with a contract: runs, failures, scenarios in any language, ci and the PR's evidence
+- [skills/evidently](skills/evidently/SKILL.md): the skill for working on code with a contract: runs, failures, scenarios in any language, ci and the evidence
 - [skills/evidently-contract](skills/evidently-contract/SKILL.md): the skill that writes requirements and a contract before code
 - [examples/linking-go](examples/linking-go): the same toy with its scenario and trace written in Go, to show a scenario needs nothing from evidently
 
@@ -441,6 +432,9 @@ evidently is experimental: its commands, contract syntax and trace format may ch
 evidently runs the scenario and check commands your contracts and configs name, with your permissions, so only point it at repos you trust. It reads the traces and repos you give it, and fetches a rule set from a git URL only when that rule set is pinned to a commit hash; `EVIDENTLY_OFFLINE=1` stops it fetching at all. It sends nothing anywhere else.
 
 A met rule is evidence that the rule held in the runs evidently made, not a guarantee that the code is correct. Review what the rules say, and what they don't.
+
+> *"There is nothing more deceptive than an obvious fact."*<br>
+> <sub>Sherlock Holmes, <i>The Boscombe Valley Mystery</i></sub>
 
 ## License
 
