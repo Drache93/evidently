@@ -1,5 +1,5 @@
-name: evidently
-description: Prove a change against its evidently contracts (lint, after, before, bugs and every lane), with one report in the job summary
+name: Evidently CI
+description: Prove a change against its evidently contracts (lint, before, after, bugs, every lane), with one report in the job summary
 author: Dominic Cassidy
 branding:
   icon: search
