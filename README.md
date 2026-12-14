@@ -289,7 +289,7 @@ In GitHub Actions:
   with: { profile: nightly, e2e: true }
 ```
 
-The action runs `evidently ci` by default; `command`, `base`, `profile`, `e2e` and `args` change what it runs.
+The action runs `evidently ci` by default; `command`, `base`, `profile`, `e2e` and `args` change what it runs, and `pr: true` also puts the [evidence block](#-evidence-in-a-pull-request) at the top of the pull request.
 
 The report lands in the job summary (`$GITHUB_STEP_SUMMARY`).
 

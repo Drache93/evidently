@@ -26,6 +26,18 @@ inputs:
     description: More arguments for the command, as you would type them
     required: false
     default: ''
+  pr:
+    description: On a pull request, also put the evidence block at the top of its description ("true" or "false"). The job needs permissions contents and pull-requests write
+    required: false
+    default: 'false'
+  evidence-branch:
+    description: The branch the PR block's images (the terminal and the screenshots) are pushed to
+    required: false
+    default: evidently-evidence
+  token:
+    description: The token the PR block is written with
+    required: false
+    default: ${{ github.token }}
   node-version:
     description: The Node.js to run evidently with (20 or later)
     required: false
@@ -58,3 +70,11 @@ runs:
         # ARGS is split like a shell would split it, so quoted arguments stay whole
         if [ -n "$ARGS" ]; then eval "extra=($ARGS)"; argv+=("${extra[@]}"); fi
         node "$GITHUB_ACTION_PATH/bin.js" "${argv[@]}"
+    - name: evidently pr
+      if: always() && inputs.pr == 'true' && github.event.pull_request.number
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.repository }}#${{ github.event.pull_request.number }}
+        BRANCH: ${{ inputs.evidence-branch }}
+      run: node "$GITHUB_ACTION_PATH/bin.js" pr --from .evidently/ci/report.json --evidence "$BRANCH" --update "$PR" --yes

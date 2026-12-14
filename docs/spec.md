@@ -397,17 +397,11 @@ The evidence branch is written with git plumbing in a temporary index: the check
 
 **The same report gives the same block**, byte for byte, so CI can render it on every push. `--update <owner>/<repo>#<n>` reads the PR body with `gh` (`EVIDENTLY_GH` names another binary), replaces what's between `<!-- evidently:start -->` and `<!-- evidently:end -->` (or, without markers, puts the block at the top), never touching the rest, and prints the diff. It writes (`gh pr edit --body-file`) only with `--yes`. The MCP tool `evidently_pr` only returns the markdown: an agent shows it to the user, who decides whether it goes in the PR.
 
-After `evidently ci` in a workflow:
+With the action, `pr: true` does it after `evidently ci`, on a pull request, even when ci is red:
 
 ```yaml
-      - name: evidently pr
-        if: always() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}     # the job needs permissions: pull-requests: write, contents: write
-        uses: Drache93/evidently@v0
-        with:
-          command: pr
-          args: --from .evidently/ci/report.json --evidence evidently-evidence --update ${{ github.repository }}#${{ github.event.number }} --yes
+      - uses: Drache93/evidently@v0
+        with: { pr: true }        # the job needs permissions: pull-requests: write, contents: write
 ```
 
 ### A CI recipe
