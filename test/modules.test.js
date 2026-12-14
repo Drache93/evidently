@@ -10,7 +10,7 @@ const { git } = require('./helpers/repo')
 
 const BIN = path.join(__dirname, '..', 'bin.js')
 
-function proof(cwd, args) {
+function evidently(cwd, args) {
   const env = Object.assign({}, process.env)
   for (const k of ['NO_COLOR', 'FORCE_COLOR', 'COLORTERM', 'GIT_DIR', 'GIT_INDEX_FILE']) delete env[k]
   const r = spawnSync(process.execPath, [BIN, '-C', cwd, ...args], { env, encoding: 'utf8' })
@@ -29,7 +29,7 @@ const CONTRACT = `# Contract: ws@0
 
 ### WS-01: The workspace package is this commit's
 
-- proof: determinism
+- evidence: determinism
 - scenario: load
 
 \`\`\`ruby check
@@ -40,12 +40,12 @@ expect core.loaded {version: v2}
 // A repo with two workspace packages (core, @app/ui) linked from node_modules the way npm,
 // yarn and bun do it, an installed package (left), and a .bin link. Commit 1 has core v1,
 // commit 2 core v2.
-function workspaceRepo(t, { ignore = '.proof/\nnode_modules/\n' } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-ws-')))
+function workspaceRepo(t, { ignore = '.evidently/\nnode_modules/\n' } = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-ws-')))
   t.teardown(() => fs.rmSync(root, { recursive: true, force: true }))
   const g = (...a) => git(root, ...a)
   g('init', '-q', '-b', 'main')
-  g('config', 'user.name', 'proof test')
+  g('config', 'user.name', 'evidently test')
   g('config', 'user.email', 'test@example.invalid')
   g('config', 'commit.gpgsign', 'false')
   const write = (rel, text) => {
@@ -59,9 +59,9 @@ function workspaceRepo(t, { ignore = '.proof/\nnode_modules/\n' } = {}) {
   write('packages/core/cli.js', "console.log('cli')\n")
   write('packages/ui/package.json', '{ "name": "@app/ui", "main": "index.js" }\n')
   write('packages/ui/index.js', "module.exports = 'ui1'\n")
-  write('proof/ws/contract.md', CONTRACT)
-  write('proof/ws/proof.json', '{ "command": "node {scenarios}/{scenario}.js", "cwd": "../.." }\n')
-  write('proof/ws/scenarios/load.js', "const s = require(process.env.PROOF_LIB + '/scenario')()\ns.trace.actor('app').emit('core.loaded', { version: require('core') })\ns.close()\n")
+  write('evidently/ws/contract.md', CONTRACT)
+  write('evidently/ws/evidently.json', '{ "command": "node {scenarios}/{scenario}.js", "cwd": "../.." }\n')
+  write('evidently/ws/scenarios/load.js', "const s = require(process.env.EVIDENTLY_LIB + '/scenario')()\ns.trace.actor('app').emit('core.loaded', { version: require('core') })\ns.close()\n")
   g('add', '-A')
   g('commit', '-q', '-m', 'core v1')
   const v1 = g('rev-parse', 'HEAD').trim()
@@ -103,9 +103,9 @@ test('a scratch checkout gets its own node_modules: workspace packages point int
 
 test('run --at imports the workspace package from the old commit, not the checkout', (t) => {
   const { root, v1 } = workspaceRepo(t)
-  const now = proof(root, ['run', 'ws', '--json'])
+  const now = evidently(root, ['run', 'ws', '--json'])
   t.is(now.code, 0, 'met on the code as it is (v2)' + (now.code ? ': ' + now.stdout + now.stderr : ''))
-  const at = proof(root, ['run', 'ws', '--at', v1, '--json'])
+  const at = evidently(root, ['run', 'ws', '--at', v1, '--json'])
   const v = JSON.parse(at.stdout).variants[0]
   t.is(v.manifest.rules[0].status, 'fail', 'not met at v1: the scenario loaded v1')
   t.ok(/core\.loaded/.test(JSON.stringify(v.manifest.rules[0])), JSON.stringify(v.manifest.rules[0]))
@@ -113,7 +113,7 @@ test('run --at imports the workspace package from the old commit, not the checko
 
 test('a worktree whose node_modules is the main checkout\'s: run and lint warn, variants run their own code', (t) => {
   const { root, v1, g } = workspaceRepo(t)
-  const wt = path.join(fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-wt-'))), 'wt')
+  const wt = path.join(fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-wt-'))), 'wt')
   t.teardown(() => fs.rmSync(path.dirname(wt), { recursive: true, force: true }))
   g('worktree', 'add', '-q', '--detach', wt, 'HEAD')
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(wt, 'node_modules'))
@@ -123,13 +123,13 @@ test('a worktree whose node_modules is the main checkout\'s: run and lint warn, 
   t.is(found.find((f) => f.name === 'core').target, path.join(root, 'packages', 'core'))
   t.is(modules.foreign(root).length, 0, 'the main checkout itself is fine')
 
-  const l = lintContract(loadContract(path.join(wt, 'proof', 'ws', 'contract.md')))
+  const l = lintContract(loadContract(path.join(wt, 'evidently', 'ws', 'contract.md')))
   const w = l.warnings.find((x) => x.includes('node_modules/core'))
   t.ok(w, 'lint warns')
   t.ok(w.includes(path.join(root, 'packages', 'core')) && w.includes(wt), 'naming both paths')
 
-  const run = proof(wt, ['run', 'ws'])
-  t.ok(/node_modules\/core resolves to/.test(run.stdout), 'proof run warns too')
+  const run = evidently(wt, ['run', 'ws'])
+  t.ok(/node_modules\/core resolves to/.test(run.stdout), 'evidently run warns too')
 
   // a variant of the worktree: its packages are its own, not the main checkout's
   const v = variant.create(wt, { at: v1 })

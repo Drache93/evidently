@@ -2,7 +2,7 @@
 // delivered in a random order, one dropped connection and one mac restart at a
 // moment the seed picks. It records what happens and asserts nothing; the
 // contract judges the trace.
-const scenario = require(process.env.PROOF_LIB + '/scenario')
+const scenario = require(process.env.EVIDENTLY_LIB + '/scenario')
 const link = require('../link')
 
 const s = scenario()

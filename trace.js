@@ -80,6 +80,6 @@ function normalizeCause(cause) {
 }
 
 // One shared instance per process, however many copies are loaded
-if (!globalThis.__proofTrace) globalThis.__proofTrace = create()
-module.exports = globalThis.__proofTrace
+if (!globalThis.__evidentlyTrace) globalThis.__evidentlyTrace = create()
+module.exports = globalThis.__evidentlyTrace
 module.exports.create = create

@@ -1,18 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="228" height="66" viewBox="0 0 228 66" role="img" aria-label="proof">
-  <title>proof</title>
-  <circle cx="32" cy="32" r="30" fill="none" stroke="#17aa9a" stroke-width="2.5"/>
-  <circle cx="32" cy="32" r="25.5" fill="#26d7c4"/>
-  <path d="M11.5 33 H27" stroke="#073b35" stroke-width="1.8" stroke-linecap="round"/>
-  <g fill="#073b35">
-    <circle cx="12" cy="33" r="2.7"/>
-    <circle cx="19.5" cy="33" r="2.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="66" viewBox="0 0 328 66" role="img" aria-label="evidently">
+  <title>evidently</title>
+  <path d="M41.5 41.5 L57 57" stroke="#7a4e28" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M40 40 L44.5 44.5" stroke="#a8782a" stroke-width="9" stroke-linecap="butt"/>
+  <circle cx="27" cy="27" r="21" fill="#7a1f2e" stroke="#a8782a" stroke-width="4"/>
+  <path d="M13 18.5 A16 16 0 0 1 20 12.5" fill="none" stroke="#f4e8cf" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M10.5 29 H22" stroke="#f4e8cf" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#f4e8cf">
+    <circle cx="11" cy="29" r="2.3"/>
+    <circle cx="17" cy="29" r="2.3"/>
   </g>
-  <path d="M27 33 L33 39.5 L46 24" fill="none" stroke="#073b35" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(84 2)" fill="none" stroke="#17aa9a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 24 V60 M4 36 A12 12 0 1 0 28 36 A12 12 0 1 0 4 36"/>
-    <path d="M39 48 V36 A12 12 0 0 1 51 24 H54"/>
-    <circle cx="72" cy="36" r="12"/>
-    <circle cx="101" cy="36" r="12"/>
-    <path d="M126 48 V20 A10 10 0 0 1 136 10 H140 M118 25 H134"/>
+  <path d="M22 29 L26.5 34 L37 20" fill="none" stroke="#f4e8cf" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(70 2)" fill="none" stroke="#a8782a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 36 H24 A12 12 0 1 0 20.5 44.5"/>
+    <path d="M35 24 L47 48 L59 24"/>
+    <path d="M70 24 V48"/>
+    <circle cx="93" cy="36" r="12"/>
+    <path d="M105 10 V48"/>
+    <path d="M116 36 H140 A12 12 0 1 0 136.5 44.5"/>
+    <path d="M151 48 V24 M151 36 A12 12 0 0 1 175 36 V48"/>
+    <path d="M192 12 V40 A8 8 0 0 0 200 48 H203 M186 24 H201"/>
+    <path d="M213 10 V48"/>
+    <path d="M224 24 L236 48 M248 24 L230 60"/>
+    <circle cx="70" cy="12.5" r="3.6" fill="#a8782a" stroke="none"/>
   </g>
 </svg>

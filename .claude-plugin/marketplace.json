@@ -1,14 +1,14 @@
 {
-  "name": "proof",
-  "description": "proof: executable contracts for pull requests, for Claude Code",
+  "name": "evidently",
+  "description": "evidently: executable contracts, proven against seeded, replayable runs, for Claude Code",
   "owner": {
     "name": "Drache93"
   },
   "plugins": [
     {
-      "name": "proof",
+      "name": "evidently",
       "source": "./",
-      "description": "proof MCP server and its skills: write a feature's contract first, then prove it"
+      "description": "evidently MCP server and its skills: write a feature's contract first, then prove it"
     }
   ]
 }

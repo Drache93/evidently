@@ -1,16 +1,16 @@
 {
-  "name": "proof",
+  "name": "evidently",
   "version": "0.1.0",
   "private": true,
   "description": "Executable contracts: run a feature's rules against traces and produce an evidence manifest",
   "author": "Dominic Cassidy",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/drache93/proof.git"
+    "url": "git+https://github.com/drache93/evidently.git"
   },
   "main": "index.js",
   "bin": {
-    "proof": "bin.js"
+    "evidently": "bin.js"
   },
   "exports": {
     ".": "./index.js",

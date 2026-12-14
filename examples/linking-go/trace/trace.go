@@ -1,9 +1,9 @@
-// Package trace writes proof trace v1 events: one JSON object per line,
-// appended to the file proof names in PROOF_TRACE. With no PROOF_TRACE
-// (outside a proof run) every Emit is a no-op, so the code under test can
+// Package trace writes evidently trace v1 events: one JSON object per line,
+// appended to the file evidently names in EVIDENTLY_TRACE. With no EVIDENTLY_TRACE
+// (outside an evidently run) every Emit is a no-op, so the code under test can
 // call it unconditionally.
 //
-// This is the whole of what a Go project needs from proof: no library, just
+// This is the whole of what a Go project needs from evidently: no library, just
 // the NDJSON format from docs/spec.md section 1.
 package trace
 
@@ -33,7 +33,7 @@ var (
 )
 
 func init() {
-	if p := os.Getenv("PROOF_TRACE"); p != "" {
+	if p := os.Getenv("EVIDENTLY_TRACE"); p != "" {
 		f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
 		if err != nil {
 			panic(err)

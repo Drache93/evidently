@@ -20,10 +20,10 @@ function git(cwd, ...args) {
 // What a test must leave as it was: the working tree, the index, HEAD and the worktrees
 function state(root) {
   return {
-    // everything but the outputs proof writes under .proof/
+    // everything but the outputs evidently writes under .evidently/
     status: git(root, 'status', '--porcelain=v1', '--untracked-files=all', '--ignored')
       .split('\n')
-      .filter((l) => !l.includes('.proof/'))
+      .filter((l) => !l.includes('.evidently/'))
       .join('\n'),
     index: git(root, 'ls-files', '--stage'),
     head: git(root, 'rev-parse', 'HEAD') + git(root, 'symbolic-ref', '-q', 'HEAD'),
@@ -33,18 +33,18 @@ function state(root) {
 
 // root/linking is the case. Commit 1 is before the change: the mac saved what it applied
 // late, and the contract had no LINK-02. Commit 2 is the fix, with LINK-02.
-// at: where the case goes (default linking; proof/feat/desktop makes it a part of feature feat)
+// at: where the case goes (default linking; evidently/feat/desktop makes it a part of feature feat)
 function linkingRepo(t, { at = 'linking' } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-repo-')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-repo-')))
   t.teardown(() => fs.rmSync(root, { recursive: true, force: true }))
   git(root, 'init', '-q', '-b', 'main')
-  git(root, 'config', 'user.name', 'proof test')
+  git(root, 'config', 'user.name', 'evidently test')
   git(root, 'config', 'user.email', 'test@example.invalid')
   git(root, 'config', 'commit.gpgsign', 'false')
-  fs.writeFileSync(path.join(root, '.gitignore'), '.proof/\n')
+  fs.writeFileSync(path.join(root, '.gitignore'), '.evidently/\n')
   const dir = path.join(root, at)
   fs.mkdirSync(path.dirname(dir), { recursive: true })
-  fs.cpSync(EXAMPLE, dir, { recursive: true, filter: (src) => !src.includes('.proof') })
+  fs.cpSync(EXAMPLE, dir, { recursive: true, filter: (src) => !src.includes('.evidently') })
   if (at.includes('/')) fs.writeFileSync(path.join(path.dirname(dir), 'requirements.md'), '# Requirements\n')
   const contract = fs.readFileSync(path.join(dir, 'contract.md'), 'utf8')
   git(root, 'apply', '--directory=' + at, at + '/bugs/lag.patch')

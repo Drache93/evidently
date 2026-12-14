@@ -1,11 +1,11 @@
 {
-  "name": "proof",
-  "description": "Executable contracts for pull requests: write a feature's rules before the code, prove each one against seeded, replayable runs, and ship the evidence with the PR.",
+  "name": "evidently",
+  "description": "Executable contracts: write a feature's rules before the code, prove each one against seeded, replayable runs, and keep the evidence for every change.",
   "author": { "name": "Dominic Cassidy" },
-  "repository": "https://github.com/Drache93/proof",
+  "repository": "https://github.com/Drache93/evidently",
   "license": "Apache-2.0",
   "mcpServers": {
-    "proof": {
+    "evidently": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/bin-mcp.js"]
     }

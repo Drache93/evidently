@@ -9,7 +9,7 @@ function contract(name, rules) {
 }
 
 function rule(id, { covers, relies } = {}) {
-  return `### ${id}: r\n- proof: determinism\n${covers ? `- covers: ${covers}\n` : ''}${relies ? `- relies on: ${relies}\n` : ''}- scenario: s\n\n\`\`\`check\nexpect a.x\n\`\`\`\n`
+  return `### ${id}: r\n- evidence: determinism\n${covers ? `- covers: ${covers}\n` : ''}${relies ? `- relies on: ${relies}\n` : ''}- scenario: s\n\n\`\`\`check\nexpect a.x\n\`\`\`\n`
 }
 
 function tmpdir(t, prefix) {
@@ -32,7 +32,7 @@ function setEnv(t, key, value) {
 }
 
 function make(t, parts, acs = ['AC1', 'AC2']) {
-  const dir = tmpdir(t, 'proof-feature-')
+  const dir = tmpdir(t, 'evidently-feature-')
   fs.writeFileSync(path.join(dir, 'requirements.md'), acs.map((a) => `- **${a}:** thing`).join('\n'))
   for (const [name, text] of Object.entries(parts)) {
     fs.mkdirSync(path.join(dir, name))
@@ -66,7 +66,7 @@ test('an AC no part covers is an error', (t) => {
 
 test('a part can be named feature/part, and a feature is not a case', (t) => {
   const dir = make(t, { core: contract('core', [rule('CORE-01', { covers: 'AC1, AC2' })]) })
-  setEnv(t, 'PROOF_CASES', path.dirname(dir))
+  setEnv(t, 'EVIDENTLY_CASES', path.dirname(dir))
   t.is(runner.resolveCase(path.basename(dir) + '/core'), path.join(dir, 'core'))
   t.exception(() => runner.resolveCase(path.basename(dir)), /is a feature with parts \(core\)/)
 })
@@ -79,18 +79,18 @@ test('running a feature merges its parts into one manifest', async (t) => {
   const r = await feature.runFeature(dir)
   t.ok(/\| app\/APP-01 r \| ⛔ can't run \|/.test(r.markdown))
   t.ok(/\| core\/CORE-01 r \| ⛔ can't run \|/.test(r.markdown))
-  t.ok(fs.existsSync(path.join(dir, '.proof', 'manifest.md')))
+  t.ok(fs.existsSync(path.join(dir, '.evidently', 'manifest.md')))
 })
 
-test('a feature split across repos is one feature, found through $PROOF_CASES', (t) => {
-  const repoA = tmpdir(t, 'proof-repo-a-')
-  const repoB = tmpdir(t, 'proof-repo-b-')
+test('a feature split across repos is one feature, found through $EVIDENTLY_CASES', (t) => {
+  const repoA = tmpdir(t, 'evidently-repo-a-')
+  const repoB = tmpdir(t, 'evidently-repo-b-')
   fs.mkdirSync(path.join(repoA, 'feat', 'app'), { recursive: true })
   fs.mkdirSync(path.join(repoB, 'feat', 'core'), { recursive: true })
   fs.writeFileSync(path.join(repoA, 'feat', 'requirements.md'), '- **AC1:** thing\n- **AC2:** other')
   fs.writeFileSync(path.join(repoA, 'feat', 'app', 'contract.md'), contract('app', [rule('APP-01', { covers: 'AC2', relies: 'core/CORE-01' })]))
   fs.writeFileSync(path.join(repoB, 'feat', 'core', 'contract.md'), contract('core', [rule('CORE-01', { covers: 'AC1' })]))
-  setEnv(t, 'PROOF_CASES', [repoB, repoA].join(path.delimiter))
+  setEnv(t, 'EVIDENTLY_CASES', [repoB, repoA].join(path.delimiter))
   const target = runner.resolveTarget('feat')
   t.is(target.kind, 'feature')
   // the home is where requirements.md is, even when another root comes first

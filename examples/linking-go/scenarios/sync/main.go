@@ -16,7 +16,7 @@ import (
 const sim trace.Actor = "sim"
 
 func main() {
-	seed, _ := strconv.ParseUint(os.Getenv("PROOF_SEED"), 10, 64)
+	seed, _ := strconv.ParseUint(os.Getenv("EVIDENTLY_SEED"), 10, 64)
 	if seed == 0 {
 		seed = 1
 	}

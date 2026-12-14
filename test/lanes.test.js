@@ -14,7 +14,7 @@ const { state } = require('./helpers/repo')
 
 const BIN = path.join(__dirname, '..', 'bin.js')
 
-function proof(cwd, args, env = {}) {
+function evidently(cwd, args, env = {}) {
   const e = Object.assign({}, process.env, env)
   for (const k of ['NO_COLOR', 'FORCE_COLOR', 'COLORTERM', 'GIT_DIR', 'GIT_INDEX_FILE', 'GITHUB_STEP_SUMMARY']) if (!(k in env)) delete e[k]
   const r = spawnSync(process.execPath, [BIN, '-C', cwd, ...args], { env: e, encoding: 'utf8' })
@@ -22,7 +22,7 @@ function proof(cwd, args, env = {}) {
 }
 
 function scratch() {
-  return fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('proof-variant-'))
+  return fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('evidently-variant-'))
 }
 
 const statuses = (m) => Object.fromEntries(m.rules.map((r) => [r.id, r.status]))
@@ -39,7 +39,7 @@ test('builds: a ref, merge-base:<ref> and latest-tag:<glob> (version order, reac
   t.ok(/no commit "nowhere"/.test(builds.resolve(root, 'merge-base:nowhere').reason))
 })
 
-test('a lane passes each build as PROOF_BUILD_<NAME>, runs its build command once, and cleans up', async (t) => {
+test('a lane passes each build as EVIDENTLY_BUILD_<NAME>, runs its build command once, and cleans up', async (t) => {
   const { root, dir } = lanesRepo(t)
   const before = state(root)
   const left = scratch()
@@ -47,14 +47,14 @@ test('a lane passes each build as PROOF_BUILD_<NAME>, runs its build command onc
   t.alike(statuses(r.manifest), { 'L-02': 'pass' }, 'only the rules on the mixed lane')
   t.is(r.manifest.lane, 'mixed')
   t.alike(r.manifest.builds.map((b) => [b.name, b.label]), [['old', 'v1.10.0'], ['base', 'merge-base of HEAD and main']])
-  t.ok(r.files.md.startsWith(path.join(dir, '.proof', 'lanes', 'mixed') + path.sep), 'a lane writes under .proof/lanes/<lane>/')
+  t.ok(r.files.md.startsWith(path.join(dir, '.evidently', 'lanes', 'mixed') + path.sep), 'a lane writes under .evidently/lanes/<lane>/')
   t.ok(/lane mixed · builds old \(v1\.10\.0\)/.test(r.markdown))
   t.alike(state(root), before, 'the working tree as it was')
   t.alike(scratch(), left, 'the build checkouts are removed')
   // the after lane: the rules with no lane field, and nothing else
   const a = await runner.run(dir, {})
   t.alike(statuses(a.manifest), { 'L-01': 'pass' })
-  t.ok(a.files.md.startsWith(path.join(dir, '.proof', 'manifest.md')))
+  t.ok(a.files.md.startsWith(path.join(dir, '.evidently', 'manifest.md')))
 })
 
 test('a lane whose build can\'t be made: its rules can\'t run, with the reason; not failed', async (t) => {
@@ -65,7 +65,7 @@ test('a lane whose build can\'t be made: its rules can\'t run, with the reason; 
   t.ok(rule.skipped)
   t.ok(/build gone \(latest-tag:nope-\*\): no tag matches nope-\*/.test(rule.reason))
   t.is(r.manifest.runs, 0)
-  const cli = proof(root, ['run', 'lanes', '--lane', 'notag'])
+  const cli = evidently(root, ['run', 'lanes', '--lane', 'notag'])
   t.is(cli.code, 0, 'can\'t run is not a failure')
   t.ok(/lane notag can't run: lane notag: build gone/.test(cli.stdout))
 })
@@ -74,10 +74,10 @@ test('a scenario that exits 77 can\'t run here; its reason is the evidence', asy
   const { dir } = lanesRepo(t)
   const r = await runner.run(dir, { lane: 'skip' })
   t.is(r.manifest.rules[0].status, 'cant-run')
-  t.is(r.manifest.rules[0].reason, "can't run here (exit 77): PROOF_BUILD_OLD is not set")
+  t.is(r.manifest.rules[0].reason, "can't run here (exit 77): EVIDENTLY_BUILD_OLD is not set")
   const rep = await runner.replay(dir, 'probe@skip', 1)
   t.is(rep.lane, 'skip')
-  t.is(rep.runs[0].skipped, 'PROOF_BUILD_OLD is not set')
+  t.is(rep.runs[0].skipped, 'EVIDENTLY_BUILD_OLD is not set')
 })
 
 test('services: started before the lane, ready on a JSON line, handed over as env, stopped after', async (t) => {
@@ -158,13 +158,13 @@ test('lint: unknown lanes, before and bugs as a lane, a scenario the lane doesn\
   t.absent(l.warnings.some((w) => /mixed-only/.test(w) && /lane/.test(w)), 'no warning that bugs run the after lane only')
   t.ok(l.errors.some((e) => /^L-03: lane nowhere isn't defined/.test(e)))
   // a config error is a lint error
-  fs.writeFileSync(path.join(dir, 'proof.json'), JSON.stringify({ lanes: { x: { builds: { OLD: 'missing' } } } }))
+  fs.writeFileSync(path.join(dir, 'evidently.json'), JSON.stringify({ lanes: { x: { builds: { OLD: 'missing' } } } }))
   t.ok(lintContract(loadContract(path.join(dir, 'contract.md'))).errors.some((e) => /lane "x": build OLD is "missing", which isn't under "builds"/.test(e)))
 })
 
 test('config: lanes are checked, merged outermost first, and a lane picks its scenarios', (t) => {
   const { root, dir } = lanesRepo(t)
-  fs.writeFileSync(path.join(root, 'proof', 'proof.json'), JSON.stringify({ lanes: { mixed: { scenarios: ['nope'] }, outer: { seeds: 2 } } }))
+  fs.writeFileSync(path.join(root, 'evidently', 'evidently.json'), JSON.stringify({ lanes: { mixed: { scenarios: ['nope'] }, outer: { seeds: 2 } } }))
   const cfg = config.load(dir)
   t.alike(Object.keys(cfg.lanes).sort(), ['box', 'boxnone', 'mixed', 'notag', 'outer', 'skip', 'svc'])
   t.is(cfg.lanes.mixed.scenarios, 'pro*', 'the part\'s own lane replaces the repo\'s')
@@ -177,7 +177,7 @@ test('config: lanes are checked, merged outermost first, and a lane picks its sc
     [{ x: { sandbox: { network: 'wifi' } } }, /sandbox network is one of none, dummy, host/],
     [{ x: { services: ['nope'] } }, /service "nope" isn't under "services"/]
   ]) {
-    fs.writeFileSync(path.join(root, 'proof', 'proof.json'), JSON.stringify({ lanes: lanesValue }))
+    fs.writeFileSync(path.join(root, 'evidently', 'evidently.json'), JSON.stringify({ lanes: lanesValue }))
     t.exception(() => config.load(dir), re)
   }
 })
@@ -185,7 +185,7 @@ test('config: lanes are checked, merged outermost first, and a lane picks its sc
 test('a variant on a config lane: HEAD is the scratch checkout, every other build is the repo\'s own', async (t) => {
   const { root, dir, git } = lanesRepo(t)
   // a build one commit back from the repo's HEAD, and a lane that gets it
-  const cfg = path.join(dir, 'proof.json')
+  const cfg = path.join(dir, 'evidently.json')
   const c = JSON.parse(fs.readFileSync(cfg, 'utf8'))
   c.builds.prev = { ref: 'HEAD~1' }
   c.lanes.mixed.builds = { OLD: 'old', PREV: 'prev' }
@@ -205,7 +205,7 @@ test('a variant on a config lane: HEAD is the scratch checkout, every other buil
   t.is(b.status, 'ran', b.reason)
   t.is(b.runs[0].lane, 'mixed')
   t.alike(probes(b), { lane: 'mixed', head: 'four', old: 'one', prev: 'four', built: true }, 'HEAD is the bugged checkout; the builds are as configured')
-  t.ok(b.runs[0].result.files.md.startsWith(path.join(dir, '.proof', 'variants', 'bug-back', 'lanes', 'mixed') + path.sep))
+  t.ok(b.runs[0].result.files.md.startsWith(path.join(dir, '.evidently', 'variants', 'bug-back', 'lanes', 'mixed') + path.sep))
   // before: HEAD is the base's checkout, and HEAD~1 is still the repo's HEAD~1 (four), not the base's (three)
   const a = await variant.runVariant([{ dir, rules: ['L-02'], lane: 'mixed' }], { at: 'HEAD~2' }, { seeds: 1 })
   t.alike(probes(a), { lane: 'mixed', head: 'three', old: 'one', prev: 'four', built: true })
@@ -244,7 +244,7 @@ const PICS = `# Contract: pics@0
 ## Rules
 
 ### P-01: The login screen shows
-- proof: determinism
+- evidence: determinism
 - lane: pics
 - scenario: probe
 - shots: login
@@ -254,7 +254,7 @@ expect probe {lane: pics}
 \`\`\`
 
 ### P-02: The settings screen shows
-- proof: determinism
+- evidence: determinism
 - lane: pics
 - scenario: probe
 - shots: login, settings
@@ -264,7 +264,7 @@ expect probe {lane: pics}
 \`\`\`
 
 ### P-03: The probe is quiet
-- proof: determinism
+- evidence: determinism
 - lane: pics
 - scenario: probe
 - shots: none: the probe's quiet is in its events, not on a screen
@@ -294,7 +294,7 @@ test('shots: a lane that takes them needs every rule to name its shots or say wh
 })
 
 test('shots: recordings (gif, webm, mp4) are collected with the pictures', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-shots-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-shots-'))
   t.teardown(() => fs.rmSync(dir, { recursive: true, force: true }))
   const d = path.join(dir, 'shots', 'flow', '1')
   fs.mkdirSync(d, { recursive: true })
@@ -307,7 +307,7 @@ const BUILT = `# Contract: built@0
 ## Rules
 
 ### B-01: The lane runs on what it built
-- proof: determinism
+- evidence: determinism
 - lane: built
 - scenario: probe
 
@@ -316,7 +316,7 @@ expect probe {lane: built}
 \`\`\`
 
 ### B-02: A lane whose build fails
-- proof: determinism
+- evidence: determinism
 - lane: broken
 - scenario: probe
 
@@ -335,12 +335,12 @@ test('build: a lane builds the code under test where it runs it, first; a failed
   })
   const ok = await runner.run(dir, { lane: 'built' })
   t.is(ok.manifest.rules.find((r) => r.id === 'B-01').status, 'pass')
-  t.is(fs.readFileSync(path.join(root, 'proof', 'lanes', 'made.txt'), 'utf8').trim(), 'made', 'built in the lane\'s cwd')
+  t.is(fs.readFileSync(path.join(root, 'evidently', 'lanes', 'made.txt'), 'utf8').trim(), 'made', 'built in the lane\'s cwd')
   const bad = await runner.run(dir, { lane: 'broken' })
   const r = bad.manifest.rules.find((x) => x.id === 'B-02')
   t.is(r.status, 'cant-run')
   t.is(r.reason, 'lane broken: its build failed (exit 3): error: no compiler here')
-  fs.writeFileSync(path.join(dir, 'proof.json'), JSON.stringify({ command: 'node scenarios/{scenario}.js', lanes: { x: { build: { run: 1 } } } }))
+  fs.writeFileSync(path.join(dir, 'evidently.json'), JSON.stringify({ command: 'node scenarios/{scenario}.js', lanes: { x: { build: { run: 1 } } } }))
   t.exception(() => config.load(dir), /"build" is a command, or \{ "run": "<cmd>", "timeout": ms \}/)
 })
 

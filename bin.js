@@ -2,7 +2,7 @@
 const fs = require('fs')
 const path = require('path')
 const { command, flag, arg, summary, description, header, footer, bail, sloppy } = require('paparam')
-const proof = require('./index')
+const evidently = require('./index')
 const { create, fit, wrap, STATUS } = require('./lib/style')
 const { version } = require('./package.json')
 
@@ -33,7 +33,7 @@ function ruleIds(flags) {
 // A contract file, a case folder, or a case name
 function contractPath(p) {
   if (fs.existsSync(p) && fs.statSync(p).isFile()) return p
-  return path.join(proof.runner.resolveCase(p), 'contract.md')
+  return path.join(evidently.runner.resolveCase(p), 'contract.md')
 }
 
 // Not met: a check that failed, or a gap (a rule with no check yet)
@@ -62,7 +62,7 @@ function progress(stream) {
   const frames = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
   let text = 'starting'
   let i = 0
-  const draw = () => stream.write('\r\x1b[2K' + e.teal(frames[i++ % frames.length]) + ' ' + fit(text, (stream.columns || 80) - 3))
+  const draw = () => stream.write('\r\x1b[2K' + e.brass(frames[i++ % frames.length]) + ' ' + fit(text, (stream.columns || 80) - 3))
   const timer = setInterval(draw, 80)
   timer.unref()
   let crashed = 0
@@ -93,23 +93,23 @@ function seedsOf(seeds) {
 async function run({ args, flags }) {
   const asJson = flags.json
   const opts = { rules: ruleIds(flags), seeds: int(flags.seeds, 'seeds'), mode: flags.mode, rebaseline: !!flags.rebaseline, lane: flags.lane || 'after', fresh: !!flags.fresh }
-  const target = proof.runner.resolveTarget(args.case)
+  const target = evidently.runner.resolveTarget(args.case)
   const bugNames = list(flags.bug)
   if (flags.at || bugNames.length || flags.bugs) return runVariants(target, flags, opts, bugNames)
   const live = asJson ? progress({}) : progress(process.stderr)
   opts.onProgress = live.update
   if (target.kind === 'feature') {
-    if (!asJson) process.stdout.write(title('run', s.teal(path.basename(target.dir)), `feature: ${proof.feature.loadFeature(target.dirs || target.dir).parts.map((p) => p.name).join(', ')}`, opts.lane !== 'after' && `lane ${opts.lane}`, opts.mode && `${opts.mode} order`))
+    if (!asJson) process.stdout.write(title('run', s.brass(path.basename(target.dir)), `feature: ${evidently.feature.loadFeature(target.dirs || target.dir).parts.map((p) => p.name).join(', ')}`, opts.lane !== 'after' && `lane ${opts.lane}`, opts.mode && `${opts.mode} order`))
     let r
     try {
-      r = await proof.feature.runFeature(target.dirs || target.dir, opts)
+      r = await evidently.feature.runFeature(target.dirs || target.dir, opts)
     } finally {
       live.stop()
     }
     out(r, asJson, (v) => {
       let t = ''
       for (const p of v.manifest.parts) {
-        t += '\n' + s.teal(s.bold(p.part)) + '  ' + s.dim(`${p.manifest.contract} · ${p.manifest.mode} order · ${p.manifest.runs} scenario runs`) + '\n'
+        t += '\n' + s.brass(s.bold(p.part)) + '  ' + s.dim(`${p.manifest.contract} · ${p.manifest.mode} order · ${p.manifest.runs} scenario runs`) + '\n'
         if (p.manifest.unavailable) t += '  ' + s.dim(`⊘ lane ${opts.lane} can't run: ${p.manifest.unavailable}`) + '\n'
         t += ruleTable(p.manifest.rules, { contract: p.manifest.contract })
       }
@@ -124,15 +124,15 @@ async function run({ args, flags }) {
   }
   let elsewhere = []
   if (!asJson) {
-    const c = proof.runner.loadVariant(target.dir, null, opts.lane)
-    const plan = proof.runner.plan(c, opts)
-    process.stdout.write(title('run', s.teal(c.contract.name), opts.lane !== 'after' && `lane ${opts.lane}`, `${opts.mode || c.config.mode} order`, seedsOf(plan.seeds), opts.rules && `only ${opts.rules.join(', ')}`))
+    const c = evidently.runner.loadVariant(target.dir, null, opts.lane)
+    const plan = evidently.runner.plan(c, opts)
+    process.stdout.write(title('run', s.brass(c.contract.name), opts.lane !== 'after' && `lane ${opts.lane}`, `${opts.mode || c.config.mode} order`, seedsOf(plan.seeds), opts.rules && `only ${opts.rules.join(', ')}`))
     // rules judged on other lanes aren't in this run: say where they are
-    elsewhere = [...new Set(c.contract.rules.flatMap((r) => proof.lanes.ofRule(r)).filter((l) => l !== opts.lane))]
+    elsewhere = [...new Set(c.contract.rules.flatMap((r) => evidently.lanes.ofRule(r)).filter((l) => l !== opts.lane))]
   }
   let r
   try {
-    r = await proof.runner.run(target.dir, opts)
+    r = await evidently.runner.run(target.dir, opts)
   } finally {
     live.stop()
   }
@@ -153,8 +153,8 @@ async function run({ args, flags }) {
       (m.shots && m.shots.length ? s.dim(`shots     ${m.shots.length}: ${path.dirname(path.dirname(path.dirname(m.shots[0].file)))}`) + '\n' : '') +
       (v.pinned && v.pinned.length ? s.yellow(`! pinned ${v.pinned.length} failing fresh seed${v.pinned.length === 1 ? '' : 's'} in pinned-seeds.json: commit it`) + '\n' : '') +
       (v.warnings || []).map((w) => s.yellow('! ' + w) + '\n').join('') +
-      (elsewhere.length ? s.dim(`other lanes: ${elsewhere.join(', ')} (proof run --lane <name>, or proof ci)`) + '\n' : '') +
-      (v.baselined ? s.teal('Saved as the baseline.') + '\n' : '')
+      (elsewhere.length ? s.dim(`other lanes: ${elsewhere.join(', ')} (evidently run --lane <name>, or evidently ci)`) + '\n' : '') +
+      (v.baselined ? s.brass('Saved as the baseline.') + '\n' : '')
     )
   })
   process.exitCode = r.manifest.rules.some((x) => notMet(x)) || r.manifest.regressed.length > 0 ? 1 : 0
@@ -165,16 +165,16 @@ function list(values) {
   return [...(values || [])].flatMap((v) => String(v).split(',')).map((v) => v.trim()).filter(Boolean)
 }
 
-// proof run --at <ref> | --bug <name> | --bugs: the same contract against another version of the code
+// evidently run --at <ref> | --bug <name> | --bugs: the same contract against another version of the code
 async function runVariants(target, flags, opts, bugNames) {
   if (flags.at && (bugNames.length || flags.bugs)) throw new Error('--at and --bug are different variants: give one or the other')
   if (opts.rebaseline) throw new Error('--rebaseline: a variant never becomes the baseline')
   const asJson = flags.json
-  const parts = proof.variant.partsOf(target)
+  const parts = evidently.variant.partsOf(target)
   const jobs = []
   if (flags.at) for (const p of parts) jobs.push({ part: p, spec: { at: flags.at }, label: `at ${flags.at}` })
   else {
-    const found = proof.variant.findBugs(parts, bugNames, !!flags.bugs)
+    const found = evidently.variant.findBugs(parts, bugNames, !!flags.bugs)
     if (!found.length) throw new Error(`no bugs listed under ## Bugs in ${parts.map((p) => path.relative(process.cwd(), p.contract.file) || p.contract.file).join(', ')}`)
     for (const e of found) jobs.push({ part: e.part, spec: { bug: e.bug }, entry: e, label: `bug ${e.bug.name} (${e.bug.from})` })
   }
@@ -182,19 +182,19 @@ async function runVariants(target, flags, opts, bugNames) {
   let failed = false
   for (const job of jobs) {
     const live = asJson ? progress({}) : progress(process.stderr)
-    const where = job.part.name ? s.teal(s.bold(job.part.name)) + ' ' : ''
+    const where = job.part.name ? s.brass(s.bold(job.part.name)) + ' ' : ''
     if (!asJson) {
-      const c = proof.runner.loadVariant(job.part.dir, null, opts.lane)
-      process.stdout.write((results.length ? '\n' : '') + title('run', where + s.teal(c.contract.name), job.label, opts.lane !== 'after' && `lane ${opts.lane}`, `${opts.mode || c.config.mode} order`, seedsOf(proof.runner.plan(c, opts).seeds), opts.rules && `only ${opts.rules.join(', ')}`))
+      const c = evidently.runner.loadVariant(job.part.dir, null, opts.lane)
+      process.stdout.write((results.length ? '\n' : '') + title('run', where + s.brass(c.contract.name), job.label, opts.lane !== 'after' && `lane ${opts.lane}`, `${opts.mode || c.config.mode} order`, seedsOf(evidently.runner.plan(c, opts).seeds), opts.rules && `only ${opts.rules.join(', ')}`))
     }
     let ran
     try {
-      ran = await proof.variant.runVariant([{ dir: job.part.dir, label: job.part.name }], job.spec, Object.assign({}, opts, { onProgress: live.update }))
+      ran = await evidently.variant.runVariant([{ dir: job.part.dir, label: job.part.name }], job.spec, Object.assign({}, opts, { onProgress: live.update }))
     } finally {
       live.stop()
     }
     const r = ran.runs[0] && ran.runs[0].result
-    const v = job.entry ? proof.variant.verdict(job.entry.bug, ran, (id, label) => (label && label !== job.part.name ? `${label}/${id}` : id)) : null
+    const v = job.entry ? evidently.variant.verdict(job.entry.bug, ran, (id, label) => (label && label !== job.part.name ? `${label}/${id}` : id)) : null
     if (ran.status !== 'ran' || r.manifest.rules.some((x) => notMet(x))) failed = true
     results.push({ name: ran.name, part: job.part.name, status: ran.status, reason: ran.reason || null, at: flags.at || null, bug: job.entry ? job.entry.bug.name : null, verdict: v, manifest: r ? r.manifest : null, traces: r ? r.traces : null, files: r ? r.files : null })
     if (asJson) continue
@@ -216,17 +216,17 @@ async function runVariants(target, flags, opts, bugNames) {
 
 async function prove({ args, flags }) {
   const asJson = flags.json
-  const target = proof.runner.resolveTarget(args.case)
-  const parts = proof.variant.partsOf(target)
+  const target = evidently.runner.resolveTarget(args.case)
+  const parts = evidently.variant.partsOf(target)
   const live = asJson ? progress({}) : progress(process.stderr)
   const nbugs = parts.reduce((n, p) => n + (p.contract.bugs || []).length, 0)
   if (!asJson) {
     const name = target.kind === 'feature' ? path.basename(target.dir) : parts[0].contract.name
-    process.stdout.write(title('prove', s.teal(name), 'after', flags.base && `before (${flags.base})`, `${nbugs} bug${nbugs === 1 ? '' : 's'}`, flags.mode && `${flags.mode} order`, flags.strict && 'strict'))
+    process.stdout.write(title('prove', s.brass(name), 'after', flags.base && `before (${flags.base})`, `${nbugs} bug${nbugs === 1 ? '' : 's'}`, flags.mode && `${flags.mode} order`, flags.strict && 'strict'))
   }
   let r
   try {
-    r = await proof.variant.prove(target, { base: flags.base, strict: !!flags.strict, seeds: int(flags.seeds, 'seeds'), mode: flags.mode, onProgress: live.update })
+    r = await evidently.variant.prove(target, { base: flags.base, strict: !!flags.strict, seeds: int(flags.seeds, 'seeds'), mode: flags.mode, onProgress: live.update })
   } finally {
     live.stop()
   }
@@ -245,13 +245,13 @@ async function prove({ args, flags }) {
   process.exitCode = r.ok ? 0 : 1
 }
 
-// proof ci: every stage of a profile, one line per stage and target as each finishes, then the verdict
+// evidently ci: every stage of a profile, one line per stage and target as each finishes, then the verdict
 async function ciCommand({ flags, positionals }) {
   const asJson = flags.json
   const opts = { targets: positionals, profile: flags.profile || 'pr', e2e: !!flags.e2e, base: flags.base || null }
   let plan
   try {
-    plan = proof.ci.resolve(opts)
+    plan = evidently.ci.resolve(opts)
   } catch (err) {
     if (err.usage) throw err
     throw Object.assign(err, { usage: true })
@@ -266,7 +266,7 @@ async function ciCommand({ flags, positionals }) {
   const stageLines = (st) => T.stageLines(st, w, tw)
   let r
   try {
-    r = await proof.ci.ci(Object.assign({}, opts, {
+    r = await evidently.ci.ci(Object.assign({}, opts, {
       onProgress: live.update,
       onStage: (st) => {
         if (asJson) return
@@ -280,7 +280,7 @@ async function ciCommand({ flags, positionals }) {
   out(r, asJson, (v) => {
     let t = T.story(v) + '\n'
     if (v.pinned.length) t += s.yellow(`! pinned ${v.pinned.length} failing fresh seed${v.pinned.length === 1 ? '' : 's'}: commit pinned-seeds.json, and every run after runs them`) + '\n'
-    t += T.ciVerdict(v, proof.ci.redCount)
+    t += T.ciVerdict(v, evidently.ci.redCount)
     t += s.dim(`report  ${path.relative(process.cwd(), v.files.md) || v.files.md}`) + '\n'
     if (v.shots.length) t += s.dim(`shots   ${v.shots.length}`) + '\n'
     return t
@@ -288,28 +288,28 @@ async function ciCommand({ flags, positionals }) {
   process.exitCode = r.ok ? 0 : 1
 }
 
-// proof pr: the PR's proof block, from a ci report for this commit (or a ci run)
+// evidently pr: the PR's evidence block, from a ci report for this commit (or a ci run)
 async function prCommand({ flags, positionals }) {
-  if (flags.staleOk && !flags.from) throw new Error('--stale-ok only goes with --from: a ci run proof starts itself is always for this commit')
+  if (flags.staleOk && !flags.from) throw new Error('--stale-ok only goes with --from: a ci run evidently starts itself is always for this commit')
   if (flags.yes && !flags.update) throw new Error('--yes confirms --update: give --update <owner>/<repo>#<n>')
   if ((flags.remote) && !flags.evidence) throw new Error('--remote goes with --evidence <branch>')
   const live = flags.json || flags.from ? progress({}) : progress(process.stderr)
   let r
   try {
-    r = await proof.pr.pr({ targets: positionals, base: flags.base || null, from: flags.from || null, staleOk: !!flags.staleOk, images: flags.images || null, evidence: flags.evidence || null, remote: flags.remote || null, repo: flags.repo || null, update: flags.update || null, push: !!(flags.yes && flags.update), onProgress: live.update })
+    r = await evidently.pr.pr({ targets: positionals, base: flags.base || null, from: flags.from || null, staleOk: !!flags.staleOk, images: flags.images || null, evidence: flags.evidence || null, remote: flags.remote || null, repo: flags.repo || null, update: flags.update || null, push: !!(flags.yes && flags.update), onProgress: live.update })
   } finally {
     live.stop()
   }
   if (flags.out) fs.writeFileSync(flags.out, r.markdown)
   let up = null
-  if (flags.update) up = proof.pr.update(flags.update, r.markdown, { write: !!flags.yes })
+  if (flags.update) up = evidently.pr.update(flags.update, r.markdown, { write: !!flags.yes })
   if (flags.json) {
     out({ markdown: r.markdown, ok: r.ok, stale: r.stale, out: flags.out || null, update: up }, true)
   } else if (up) {
-    if (!up.changed) process.stdout.write(s.green('✔ ') + `the proof block in ${flags.update} is already up to date\n`)
+    if (!up.changed) process.stdout.write(s.green('✔ ') + `the evidence block in ${flags.update} is already up to date\n`)
     else {
       process.stdout.write(up.diff.split('\n').map((l) => (l.startsWith('+') ? s.green(l) : s.red(l))).join('\n') + '\n\n')
-      process.stdout.write(up.written ? s.green('✔ ') + `updated the proof block in ${flags.update}\n` : s.yellow('! ') + `not written: rerun with --yes to update ${flags.update}\n`)
+      process.stdout.write(up.written ? s.green('✔ ') + `updated the evidence block in ${flags.update}\n` : s.yellow('! ') + `not written: rerun with --yes to update ${flags.update}\n`)
       if (r.evidence) process.stdout.write(r.evidence.pushed ? s.green('✔ ') + `pushed the evidence to ${flags.evidence}\n` : r.evidence.unchanged ? s.green('✔ ') + `the evidence on ${flags.evidence} is up to date\n` : s.yellow('! ') + `evidence not pushed: rerun with --yes to push ${flags.evidence}\n`)
     }
   } else if (flags.out) process.stdout.write(s.green('✔ ') + `wrote ${flags.out}\n`)
@@ -319,33 +319,33 @@ async function prCommand({ flags, positionals }) {
 }
 
 function bugAdd({ args, flags }) {
-  const r = proof.bugs.add(args.case, args.name, { fix: flags.fix, caughtBy: list(flags.caughtBy), base: flags.base })
+  const r = evidently.bugs.add(args.case, args.name, { fix: flags.fix, caughtBy: list(flags.caughtBy), base: flags.base })
   out(r, flags.json, (v) => s.green('✔ ') + `added bug ${s.bold(v.name)} to ${v.contract}\n  ${s.dim(v.row)}\n` + v.warnings.map((w) => s.yellow('! ' + w) + '\n').join(''))
 }
 
 function bugSave({ args, flags }) {
-  const r = proof.bugs.save(args.case, args.name, { from: flags.from === undefined ? null : flags.from, staged: !!flags.staged, diff: flags.diff === undefined ? null : flags.diff, caughtBy: list(flags.caughtBy), ref: flags.ref || null })
+  const r = evidently.bugs.save(args.case, args.name, { from: flags.from === undefined ? null : flags.from, staged: !!flags.staged, diff: flags.diff === undefined ? null : flags.diff, caughtBy: list(flags.caughtBy), ref: flags.ref || null })
   out(r, flags.json, (v) => s.green('✔ ') + `saved ${s.bold(v.ref + ':' + v.file)} ${s.dim(`(commit ${v.commit.slice(0, 12)}, ${v.bytes} bytes; nothing checked out)`)}\n  ${s.dim(v.row)}  ${s.dim('in ' + v.contract)}\n`)
 }
 
 function check({ args, flags, positionals }) {
   const rules = ruleIds(flags)
   const mode = flags.mode || 'strict'
-  const contract = proof.loadContract(contractPath(args.case))
+  const contract = evidently.loadContract(contractPath(args.case))
   const files = positionals.slice(1)
-  const ts = files.map((file) => ({ scenario: path.basename(path.dirname(file)), seed: path.basename(file).replace(/\..*$/, ''), file, events: proof.traces.read(file) }))
+  const ts = files.map((file) => ({ scenario: path.basename(path.dirname(file)), seed: path.basename(file).replace(/\..*$/, ''), file, events: evidently.traces.read(file) }))
   const all = [...new Set(ts.map((t) => t.scenario))]
   const results = contract.rules
     .filter((r) => !rules || rules.includes(r.id))
     // A trace given by hand counts for every scenario the rule names
-    .map((r) => proof.checkRule(Object.assign({}, r, { scenarios: r.gap ? r.scenarios : all }), ts, { mode, allScenarios: all }))
-  const m = proof.manifest.build({ contract, results, runs: ts.length, mode, runId: 'check' })
-  out(m, flags.json, (v) => title('check', s.teal(v.contract), `${mode} order`, `${ts.length} trace${ts.length === 1 ? '' : 's'}`) + ruleTable(v.rules, { contract: v.contract }) + '\n' + s.counts(v.counts) + '\n')
+    .map((r) => evidently.checkRule(Object.assign({}, r, { scenarios: r.gap ? r.scenarios : all }), ts, { mode, allScenarios: all }))
+  const m = evidently.manifest.build({ contract, results, runs: ts.length, mode, runId: 'check' })
+  out(m, flags.json, (v) => title('check', s.brass(v.contract), `${mode} order`, `${ts.length} trace${ts.length === 1 ? '' : 's'}`) + ruleTable(v.rules, { contract: v.contract }) + '\n' + s.counts(v.counts) + '\n')
   process.exitCode = results.some(notMet) ? 1 : 0
 }
 
 function cases({ flags }) {
-  const list = proof.runner.listCases()
+  const list = evidently.runner.listCases()
   const last = (c) => (c.last ? s.counts(c.last.counts) + (c.last.regressed ? s.red(` · ${c.last.regressed} regressed`) : '') : s.dim('never run'))
   const one = (c, indent) =>
     c.error
@@ -354,9 +354,9 @@ function cases({ flags }) {
   out(list, flags.json, (v) =>
     v.length
       ? v
-          .map((c) => (c.parts ? `${s.teal(s.bold(c.name))}  ${s.dim('feature')}  ${c.parts.length} parts\n` + c.parts.map((p) => one(p, '  ')).join('') : one(c, '').replace(c.name, s.teal(c.name))) + s.dim(`  ${c.dir}`) + '\n')
+          .map((c) => (c.parts ? `${s.brass(s.bold(c.name))}  ${s.dim('feature')}  ${c.parts.length} parts\n` + c.parts.map((p) => one(p, '  ')).join('') : one(c, '').replace(c.name, s.brass(c.name))) + s.dim(`  ${c.dir}`) + '\n')
           .join('\n')
-      : s.yellow('no cases found in ' + proof.runner.caseRoots().join(', ')) + '\n'
+      : s.yellow('no cases found in ' + evidently.runner.caseRoots().join(', ')) + '\n'
   )
 }
 
@@ -381,13 +381,13 @@ function problems(l) {
 function lint({ args, flags }) {
   const p = args.case
   const isFile = fs.existsSync(p) && fs.statSync(p).isFile()
-  const target = isFile ? { kind: 'case', dir: path.dirname(p) } : proof.runner.resolveTarget(p)
+  const target = isFile ? { kind: 'case', dir: path.dirname(p) } : evidently.runner.resolveTarget(p)
   if (target.kind === 'feature') {
-    const f = proof.feature.loadFeature(target.dirs || target.dir)
-    const l = proof.feature.lintFeature(f, { strict: !!flags.strict })
+    const f = evidently.feature.loadFeature(target.dirs || target.dir)
+    const l = evidently.feature.lintFeature(f, { strict: !!flags.strict })
     out(Object.assign({ feature: f.name, parts: f.parts.map((x) => ({ part: x.name, contract: x.contract.name, rules: x.contract.rules.map((r) => r.id) })) }, l), flags.json, () => {
-      let t = title('lint', s.teal(f.name), `feature, ${f.parts.length} parts`, f.requirements && `${f.requirements.acs.length} acceptance criteria`)
-      for (const x of f.parts) t += '\n' + `  ${s.teal(s.bold(x.name))}  ${s.dim(`${x.contract.name} · ${x.contract.rules.length} rule${x.contract.rules.length === 1 ? '' : 's'}`)}\n` + lintRows(x.contract.rules, '    ') + '\n'
+      let t = title('lint', s.brass(f.name), `feature, ${f.parts.length} parts`, f.requirements && `${f.requirements.acs.length} acceptance criteria`)
+      for (const x of f.parts) t += '\n' + `  ${s.brass(s.bold(x.name))}  ${s.dim(`${x.contract.name} · ${x.contract.rules.length} rule${x.contract.rules.length === 1 ? '' : 's'}`)}\n` + lintRows(x.contract.rules, '    ') + '\n'
       if (l.coverage) {
         const acw = Math.max(0, ...l.coverage.map((c) => c.id.length))
         t += '\n  ' + s.dim('coverage') + '\n' + l.coverage.map((c) => `    ${s.bold(c.id.padEnd(acw))}  ${c.rules.length ? s.green('✔') + ' ' + c.rules.join(', ') : s.red('✘ not covered')}`).join('\n') + '\n'
@@ -397,23 +397,23 @@ function lint({ args, flags }) {
     process.exitCode = l.errors.length ? 1 : 0
     return
   }
-  const c = proof.loadContract(isFile ? p : path.join(target.dir, 'contract.md'))
-  const l = proof.lintContract(c, { strict: !!flags.strict })
-  out({ name: c.name, rules: c.rules.map((r) => ({ id: r.id, title: r.title, proof: r.proof, covers: r.covers, relies: r.relies })), errors: l.errors, warnings: l.warnings }, flags.json, () =>
-    title('lint', s.teal(c.name), `${c.rules.length} rules`, `${c.events.declared.size} events`, c.requirements && `${c.requirements.acs.length} acceptance criteria`) + '\n' + lintRows(c.rules, '  ') + '\n' + problems(l)
+  const c = evidently.loadContract(isFile ? p : path.join(target.dir, 'contract.md'))
+  const l = evidently.lintContract(c, { strict: !!flags.strict })
+  out({ name: c.name, rules: c.rules.map((r) => ({ id: r.id, title: r.title, evidence: r.evidence, covers: r.covers, relies: r.relies })), errors: l.errors, warnings: l.warnings }, flags.json, () =>
+    title('lint', s.brass(c.name), `${c.rules.length} rules`, `${c.events.declared.size} events`, c.requirements && `${c.requirements.acs.length} acceptance criteria`) + '\n' + lintRows(c.rules, '  ') + '\n' + problems(l)
   )
   process.exitCode = l.errors.length ? 1 : 0
 }
 
-// proof rules <case|feature> [RULE-ID]: each rule set's rules in full, and where each part stands
+// evidently rules <case|feature> [RULE-ID]: each rule set's rules in full, and where each part stands
 function rules({ args, flags }) {
-  const parts = proof.runner.targetParts(args.case)
-  const r = proof.contract.rulesFor(parts, args.rule || null)
+  const parts = evidently.runner.targetParts(args.case)
+  const r = evidently.contract.rulesFor(parts, args.rule || null)
   out(r, flags.json, (v) => {
-    let t = title('rules', s.teal(args.case), `${v.rulesets.length} rule set${v.rulesets.length === 1 ? '' : 's'}`, args.rule)
-    if (!v.rulesets.length) return t + '\n  ' + s.dim("no rule sets: no proof.json from here to the repo root lists any") + '\n'
+    let t = title('rules', s.brass(args.case), `${v.rulesets.length} rule set${v.rulesets.length === 1 ? '' : 's'}`, args.rule)
+    if (!v.rulesets.length) return t + '\n  ' + s.dim("no rule sets: no evidently.json from here to the repo root lists any") + '\n'
     for (const set of v.rulesets) {
-      t += '\n' + s.teal(s.bold(`${set.as} · ${set.name}`)) + '  ' + s.dim(set.source) + '\n'
+      t += '\n' + s.brass(s.bold(`${set.as} · ${set.name}`)) + '  ' + s.dim(set.source) + '\n'
       if (set.intro && !args.rule) t += '\n' + set.intro.split('\n').map((l) => '  ' + s.dim(l)).join('\n') + '\n'
       for (const rule of set.rules) {
         const where = Object.entries(rule.parts).map(([name, st]) => (parts.length > 1 ? name + ': ' : '') + st)
@@ -431,10 +431,10 @@ async function replay({ args, flags }) {
   let r
   if (flags.at && flags.bug) throw new Error('--at and --bug are different variants: give one or the other')
   if (flags.at || flags.bug) {
-    const dir = proof.runner.resolveCase(args.case)
-    const spec = flags.at ? { at: flags.at } : { bug: proof.variant.findBugs(proof.variant.partsOf({ kind: 'case', dir }), [flags.bug], false)[0].bug }
-    r = await proof.variant.replayVariant(dir, spec, args.scenario, seed, { times, lane: flags.lane || null })
-  } else r = await proof.runner.replay(args.case, args.scenario, seed, { times, lane: flags.lane || null })
+    const dir = evidently.runner.resolveCase(args.case)
+    const spec = flags.at ? { at: flags.at } : { bug: evidently.variant.findBugs(evidently.variant.partsOf({ kind: 'case', dir }), [flags.bug], false)[0].bug }
+    r = await evidently.variant.replayVariant(dir, spec, args.scenario, seed, { times, lane: flags.lane || null })
+  } else r = await evidently.runner.replay(args.case, args.scenario, seed, { times, lane: flags.lane || null })
   out(r, flags.json, (v) => {
     const crashes = v.runs.filter((x) => x.crashed).length
     const same = v.distinctStrict === 1
@@ -448,18 +448,18 @@ async function replay({ args, flags }) {
 }
 
 function events({ args, flags }) {
-  const evs = proof.traces.select(proof.traces.read(args.trace), { type: flags.type, actor: flags.actor, grep: flags.grep, limit: int(flags.limit, 'limit') })
+  const evs = evidently.traces.select(evidently.traces.read(args.trace), { type: flags.type, actor: flags.actor, grep: flags.grep, limit: int(flags.limit, 'limit') })
   out(evs, flags.json, (v) => v.map(line).join('\n') + '\n')
 }
 
 function step({ args, flags }) {
-  const st = proof.traces.step(proof.traces.read(args.trace), int(args.n, 'n'), { before: int(flags.before, 'before', 3), after: int(flags.after, 'after', 3) })
-  out(st, flags.json, (v) => [...v.before.map((x) => '  ' + line(x)), s.teal('>') + ' ' + line(v.event), ...v.after.map((x) => '  ' + line(x))].join('\n') + '\n')
+  const st = evidently.traces.step(evidently.traces.read(args.trace), int(args.n, 'n'), { before: int(flags.before, 'before', 3), after: int(flags.after, 'after', 3) })
+  out(st, flags.json, (v) => [...v.before.map((x) => '  ' + line(x)), s.brass('>') + ' ' + line(v.event), ...v.after.map((x) => '  ' + line(x))].join('\n') + '\n')
 }
 
 function diff({ args, flags }) {
-  const volatile = flags.contract ? proof.loadContract(contractPath(flags.contract)).events.volatile : undefined
-  const d = proof.traces.diff(proof.traces.read(args.a), proof.traces.read(args.b), { causal: !!flags.causal, volatile })
+  const volatile = flags.contract ? evidently.loadContract(contractPath(flags.contract)).events.volatile : undefined
+  const d = evidently.traces.diff(evidently.traces.read(args.a), evidently.traces.read(args.b), { causal: !!flags.causal, volatile })
   out(d, flags.json, (v) => {
     if (v.same) return s.green('✔ same') + '\n'
     const show = (x) => (x ? line(x) : s.dim('  (none)'))
@@ -470,9 +470,9 @@ function diff({ args, flags }) {
 }
 
 function hash({ args, flags }) {
-  const volatile = flags.contract ? proof.loadContract(contractPath(flags.contract)).events.volatile : undefined
-  const evs = proof.traces.read(args.trace)
-  out({ strict: proof.traces.strictHash(evs, { volatile }), causal: proof.traces.causalHash(evs, { volatile }), events: evs.length }, flags.json, (v) => `${s.dim('strict')} ${v.strict}\n${s.dim('causal')} ${v.causal}\n${v.events} events\n`)
+  const volatile = flags.contract ? evidently.loadContract(contractPath(flags.contract)).events.volatile : undefined
+  const evs = evidently.traces.read(args.trace)
+  out({ strict: evidently.traces.strictHash(evs, { volatile }), causal: evidently.traces.causalHash(evs, { volatile }), events: evs.length }, flags.json, (v) => `${s.dim('strict')} ${v.strict}\n${s.dim('causal')} ${v.causal}\n${v.events} events\n`)
 }
 
 // Parse errors and thrown errors: one red line on stderr, then the command's usage; exit 2
@@ -490,7 +490,7 @@ function onbail(b) {
   else if (b.reason === 'INVALID_FLAG') msg = def && def.boolean ? `${name} takes no value` : def && def.valueChoices ? `${name} is one of ${def.valueChoices.join(', ')}` : `${name} needs a value`
   else if (b.reason === 'UNKNOWN_ARG') msg = c.parent ? `unexpected argument "${b.arg.value}"` : `unknown command "${String(b.arg.value).split(' ')[0]}"`
   else if (b.reason === 'MISSING_ARG') msg = `missing ${b.arg.value}`
-  process.stderr.write(e.red('✘ ' + msg) + '\n' + `  usage: ${c._oneliner(false)}\n` + e.dim(`  proof ${c.parent ? c.name + ' ' : ''}--help for more`) + '\n')
+  process.stderr.write(e.red('✘ ' + msg) + '\n' + `  usage: ${c._oneliner(false)}\n` + e.dim(`  evidently ${c.parent ? c.name + ' ' : ''}--help for more`) + '\n')
 }
 
 const json = () => flag('--json', 'Print JSON instead (never coloured)')
@@ -498,12 +498,12 @@ const ruleFlags = () => [flag('--rule <ids>', 'Only these rules: ID,ID (or part/
 const mode = () => flag('--mode <mode>', 'How "before" is decided').choices(['strict', 'causal'])
 
 const commands = [
-  command('cases', summary('List cases and their last results'), description('Cases are found in ./proof and ./cases, every --with repo, and $PROOF_CASES\n(colon-separated). A feature is listed with its parts.'), json(), cases),
+  command('cases', summary('List cases and their last results'), description('Cases are found in ./evidently and ./cases, every --with repo, and $EVIDENTLY_CASES\n(colon-separated). A feature is listed with its parts.'), json(), cases),
   command(
     'run',
     summary('Run scenarios, check every rule, write the manifest'),
     description(
-      "Runs every scenario the case's rules need, once per seed, checks each rule against\nthe traces and writes .proof/manifest.md and manifest.json. The first full run is saved\nas the baseline; later runs call out rules met then and not now. A rule with no check\n(proof: human) is a gap, and counts as not met.\nScenarios and cmd checks get PROOF_BASE: $PROOF_BASE, else origin/HEAD when there is one.\nExits 1 when a rule is not met, is a gap, or regressed."
+      "Runs every scenario the case's rules need, once per seed, checks each rule against\nthe traces and writes .evidently/manifest.md and manifest.json. The first full run is saved\nas the baseline; later runs call out rules met then and not now. A rule with no check\n(evidence: human) is a gap, and counts as not met.\nScenarios and cmd checks get EVIDENTLY_BASE: $EVIDENTLY_BASE, else origin/HEAD when there is one.\nExits 1 when a rule is not met, is a gap, or regressed."
     ),
     arg('<case>', 'Case name or folder, a part (feature/part), or a feature'),
     ...ruleFlags(),
@@ -513,7 +513,7 @@ const commands = [
     flag('--at <ref>', "Run the code as of <ref> (a commit, branch or tag) with the current contract and scenarios"),
     flag('--bug <name>', 'Put a bug from the ## Bugs table back into the code and run with it; repeatable').multiple(),
     flag('--bugs', 'Run once with each bug in the ## Bugs table put back'),
-    flag('--lane <name>', 'Run the rules on this lane (default after): a lane from proof.json; with --at or --bug, against that variant'),
+    flag('--lane <name>', 'Run the rules on this lane (default after): a lane from evidently.json; with --at or --bug, against that variant'),
     flag('--fresh', 'Random seeds instead of 1..n; a failing one is pinned in pinned-seeds.json'),
     json(),
     run
@@ -536,11 +536,11 @@ const commands = [
     'ci',
     summary('Every check a PR or a nightly run needs, as one command with one report'),
     description(
-      'Runs a profile\'s stages in order, stopping at the first that fails:\n  lint → after → before → bugs → its other lanes → e2e lanes\nProfiles are under "ci" in proof/proof.json; without one, pr is lint, after, before\n(when the base exists) and bugs, and nightly is after with 50 fresh seeds.\nNo target runs every case and feature found. Writes .proof/ci/report.md and\nreport.json, and appends the report to $GITHUB_STEP_SUMMARY when set.\nA rule with no check (proof: human) is a gap: it fails the stage of its lane.\nScenarios and cmd checks get PROOF_BASE: --base, the profile\'s base, or origin/HEAD.\nExits 0 green, 1 when a rule isn\'t met or is a gap, regressed, a guard broke or a\nbug was missed, 2 for a usage or config error.'
+      'Runs a profile\'s stages in order, stopping at the first that fails:\n  lint → after → before → bugs → its other lanes → e2e lanes\nProfiles are under "ci" in evidently/evidently.json; without one, pr is lint, after, before\n(when the base exists) and bugs, and nightly is after with 50 fresh seeds.\nNo target runs every case and feature found. Writes .evidently/ci/report.md and\nreport.json, and appends the report to $GITHUB_STEP_SUMMARY when set.\nA rule with no check (evidence: human) is a gap: it fails the stage of its lane.\nScenarios and cmd checks get EVIDENTLY_BASE: --base, the profile\'s base, or origin/HEAD.\nExits 0 green, 1 when a rule isn\'t met or is a gap, regressed, a guard broke or a\nbug was missed, 2 for a usage or config error.'
     ),
     arg('[target]', 'Feature, part or case; give as many as you like (default: every one found)'),
     sloppy({ args: true }),
-    flag('--profile <name>', 'The profile: pr (default), nightly, or one from proof.json'),
+    flag('--profile <name>', 'The profile: pr (default), nightly, or one from evidently.json'),
     flag('--e2e', 'Add every e2e lane: lanes with shots, a sandbox, or "e2e": true'),
     flag('--base <ref>', 'The code before the change, for the before stage (e.g. origin/main)'),
     json(),
@@ -548,14 +548,14 @@ const commands = [
   ),
   command(
     'pr',
-    summary("The PR's proof block: each claim, proven, before the change, and the bugs it catches"),
+    summary("The PR's evidence block: each claim, proven, before the change, and the bugs it catches"),
     description(
-      "Renders the markdown block a reviewer reads first, from the contracts (acceptance\ncriteria, rules, ## Bugs) and a proof ci report for the current commit: --from reads\none, else proof ci runs. A report for another commit, or a dirty tree, is refused\n(--stale-ok renders it with a stale banner). The same report gives the same block.\nIt opens with proof's output as proof prints it, then the verdict, every rule before\nthe change, after it and with each known bug put back, why each new rule failed\nbefore, and the screenshots. --evidence <branch> puts the output (drawn as a terminal)\nand the screenshots on a branch of their own, so the PR shows them as images.\n--update puts the block between <!-- proof:start --> and <!-- proof:end --> in a PR\nbody with gh (at the top if there are no markers): it prints the diff, and writes\nonly with --yes, which also pushes the evidence. Exits 1 when the report is red."
+      "Renders the markdown block a reviewer reads first, from the contracts (acceptance\ncriteria, rules, ## Bugs) and an evidently ci report for the current commit: --from reads\none, else evidently ci runs. A report for another commit, or a dirty tree, is refused\n(--stale-ok renders it with a stale banner). The same report gives the same block.\nIt opens with evidently's output as evidently prints it, then the verdict, every rule before\nthe change, after it and with each known bug put back, why each new rule failed\nbefore, and the screenshots. --evidence <branch> puts the output (drawn as a terminal)\nand the screenshots on a branch of their own, so the PR shows them as images.\n--update puts the block between <!-- evidently:start --> and <!-- evidently:end --> in a PR\nbody with gh (at the top if there are no markers): it prints the diff, and writes\nonly with --yes, which also pushes the evidence. Exits 1 when the report is red."
     ),
     arg('[target]', 'Feature, part or case; give as many as you like (default: every one the report has)'),
     sloppy({ args: true }),
-    flag('--base <ref>', 'The code before the change, when proof ci runs here'),
-    flag('--from <report>', 'A proof ci report.json for this commit (e.g. .proof/ci/report.json)'),
+    flag('--base <ref>', 'The code before the change, when evidently ci runs here'),
+    flag('--from <report>', 'An evidently ci report.json for this commit (e.g. .evidently/ci/report.json)'),
     flag('--stale-ok', 'With --from: render a report for another commit or a dirty tree, with a stale banner'),
     flag('--evidence <branch>', 'Commit the output as an image, and the screenshots, to this branch (pushed with --yes)'),
     flag('--remote <remote>', 'With --evidence: the remote the branch is on (default origin; a URL works)'),
@@ -570,7 +570,7 @@ const commands = [
   command(
     'bug',
     summary('Add a known bug to a contract: the rules that must catch it'),
-    description('Bugs live in git, not in main: name the commit that fixed one (bug add --fix),\nor save a patch to the proof-bugs branch (bug save). Both add a row to ## Bugs.'),
+    description('Bugs live in git, not in main: name the commit that fixed one (bug add --fix),\nor save a patch to the evidently-bugs branch (bug save). Both add a row to ## Bugs.'),
     command(
       'add',
       summary('Add a bug as the reverse of the commit that fixed it'),
@@ -585,7 +585,7 @@ const commands = [
     ),
     command(
       'save',
-      summary('Save a bug as a patch on the proof-bugs branch'),
+      summary('Save a bug as a patch on the evidently-bugs branch'),
       description('Commits <feature>/<part>/<name>.patch to the branch with git plumbing: it is never\nchecked out, and the working tree and index are untouched. Saving again refreshes it.'),
       arg('<case>', 'Case name or folder, or a part (feature/part)'),
       arg('<name>', 'A short name for the bug'),
@@ -593,7 +593,7 @@ const commands = [
       flag('--staged', 'The staged changes put the bug in'),
       flag('--diff <ref>', 'The changes since <ref> put the bug in'),
       flag('--caught-by <ids>', 'The rules that must catch it: ID,ID; repeatable (kept when refreshing)').multiple(),
-      flag('--ref <branch>', 'The branch to save to (default proof-bugs, or "bugsRef" in proof.json)'),
+      flag('--ref <branch>', 'The branch to save to (default evidently-bugs, or "bugsRef" in evidently.json)'),
       json(),
       bugSave
     )
@@ -627,7 +627,7 @@ const commands = [
   command(
     'rules',
     summary("Print the rule sets a case or feature holds itself to, every rule in full"),
-    description("Reads the rulesets every proof.json from the part up to the repo root lists (local,\nor pinned git sets through the cache; PROOF_OFFLINE=1 fetches nothing), and prints each\nrule's title, fields, body and check, and whether each part inherits, answers or waives it.\nRead a rule here before answering or waiving it: lint shows titles only."),
+    description("Reads the rulesets every evidently.json from the part up to the repo root lists (local,\nor pinned git sets through the cache; EVIDENTLY_OFFLINE=1 fetches nothing), and prints each\nrule's title, fields, body and check, and whether each part inherits, answers or waives it.\nRead a rule here before answering or waiving it: lint shows titles only."),
     arg('<case>', 'Case name or folder, a part (feature/part), or a feature'),
     arg('[rule]', 'Only this rule ID'),
     json(),
@@ -636,7 +636,7 @@ const commands = [
   command(
     'lint',
     summary('Parse a contract and list its rules'),
-    description('Checks a contract before any code: syntax, scenarios, acceptance criteria coverage\n(across parts for a feature), links between rules, rule sets answered, unused events.\nA rule with proof: human and no check is a gap: a warning, an error with --strict.\nExits 1 on an error.'),
+    description('Checks a contract before any code: syntax, scenarios, acceptance criteria coverage\n(across parts for a feature), links between rules, rule sets answered, unused events.\nA rule with evidence: human and no check is a gap: a warning, an error with --strict.\nExits 1 on an error.'),
     arg('<case|feature|contract.md>', 'Case, feature, or a contract file'),
     flag('--strict', 'Gaps (rules with no check) are errors, not warnings'),
     json(),
@@ -666,18 +666,18 @@ const commands = [
     diff
   ),
   command('hash', summary("A trace's strict and causal hashes"), arg('<trace>', 'A trace (.ndjson)'), flag('--contract <case>', 'Case or contract whose volatile fields to leave out'), json(), hash),
-  command('mcp', summary('MCP server over stdio'), description('Writes nothing but protocol to stdout. Add it with:\n  claude mcp add proof -- node /path/to/proof/bin.js mcp'), () => require('./lib/mcp').serve())
+  command('mcp', summary('MCP server over stdio'), description('Writes nothing but protocol to stdout. Add it with:\n  claude mcp add evidently -- node /path/to/evidently/bin.js mcp'), () => require('./lib/mcp').serve())
 ]
 
 const cli = command(
-  'proof',
-  header(s.teal(s.bold('proof')) + ' ' + version + s.dim(' · executable contracts')),
+  'evidently',
+  header(s.brass(s.bold('evidently')) + ' ' + version + s.dim(' · executable contracts')),
   summary('Run a feature\'s contract against seeded scenario runs, and prove each rule'),
   description('<case> is a case folder or its name; a feature is a folder of cases (parts),\nand a part is named feature/part.'),
-  footer(s.dim('proof <command> --help for its flags · docs/spec.md for the contract language')),
+  footer(s.dim('evidently <command> --help for its flags · docs/spec.md for the contract language')),
   flag('--version|-v', 'Print the version'),
-  flag('-C <dir>', 'Run as if proof was started in <dir>, like git -C (any command)'),
-  flag('--with <repo>', "Another repo (or its proof/ folder) holding parts of the same features; repeatable (any command)"),
+  flag('-C <dir>', 'Run as if evidently was started in <dir>, like git -C (any command)'),
+  flag('--with <repo>', "Another repo (or its evidently/ folder) holding parts of the same features; repeatable (any command)"),
   bail(onbail),
   ...commands,
   command('help', summary('Help for a command'), arg('[command]', 'The command'), ({ args }) => {
@@ -689,7 +689,7 @@ const cli = command(
 )
 
 // -C and --with apply to every command, so they're taken out before the command parses its own flags.
-// --with paths are relative to where proof was started, -C or not.
+// --with paths are relative to where evidently was started, -C or not.
 function scoped(argv) {
   const rest = []
   const extra = []
@@ -714,7 +714,7 @@ try {
     if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Error(`-C ${dir}: no such folder`)
     process.chdir(dir)
   }
-  proof.runner.configure({ with: extra })
+  evidently.runner.configure({ with: extra })
   cli.parse(rest)
 } catch (err) {
   onbail({ err })

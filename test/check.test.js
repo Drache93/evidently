@@ -14,7 +14,7 @@ const CONTRACT = `# Contract: t@0
 ## Rules
 
 ### T-01: anchored
-- proof: determinism
+- evidence: determinism
 - scenario: s1
 - seeds: 3
 
@@ -24,7 +24,7 @@ forall a.x {id: $i}:
 \`\`\`
 
 ### T-02: never on a silent event
-- proof: internals
+- evidence: internals
 - scenario: s1
 
 \`\`\`check
@@ -32,10 +32,10 @@ never c.x
 \`\`\`
 
 ### T-03: judgement
-- proof: human
+- evidence: human
 
 ### T-04: everywhere
-- proof: determinism
+- evidence: determinism
 - scenario: every scenario
 
 \`\`\`check
@@ -122,7 +122,7 @@ test('every scenario means every scenario that was written', (t) => {
 
 test('lint: acceptance criteria coverage', (t) => {
   const { lintContract, parseRequirements } = require('../lib/contract')
-  const c = parseContract(CONTRACT.replace('- proof: determinism\n- scenario: s1\n- seeds: 3', '- proof: determinism\n- covers: AC1, AC9\n- scenario: s1\n- seeds: 3'))
+  const c = parseContract(CONTRACT.replace('- evidence: determinism\n- scenario: s1\n- seeds: 3', '- evidence: determinism\n- covers: AC1, AC9\n- scenario: s1\n- seeds: 3'))
   c.requirements = parseRequirements('- **AC1:** one\n- **AC2:** two\n')
   const l = lintContract(c)
   t.ok(l.errors.some((e) => /covers AC9, which isn't in requirements.md/.test(e)))
@@ -131,7 +131,7 @@ test('lint: acceptance criteria coverage', (t) => {
 })
 
 test('a command check passes on exit 0 and fails with its output', (t) => {
-  const c = parseContract(CONTRACT.replace('### T-03: judgement\n- proof: human', '### T-03: repo\n- proof: determinism\n- check: cmd `git diff --quiet`'))
+  const c = parseContract(CONTRACT.replace('### T-03: judgement\n- evidence: human', '### T-03: repo\n- evidence: determinism\n- check: cmd `git diff --quiet`'))
   const rule = c.rules[2]
   t.is(rule.command, 'git diff --quiet')
   t.is(checkRule(rule, [], { commands: new Map([['T-03', { code: 0 }]]) }).status, 'pass')
@@ -142,7 +142,7 @@ test('a command check passes on exit 0 and fails with its output', (t) => {
 })
 
 test('a paths check needs every listed path taken across runs, and no unlisted one', (t) => {
-  const src = '# Contract: p@0\n\n## Rules\n\n### P-01: every path\n- proof: internals\n- scenario: a, b\n- check: paths decision\n\n```text paths\nrunner/here\nrunner/named   # a comment\n```\n'
+  const src = '# Contract: p@0\n\n## Rules\n\n### P-01: every path\n- evidence: internals\n- scenario: a, b\n- check: paths decision\n\n```text paths\nrunner/here\nrunner/named   # a comment\n```\n'
   const rule = parseContract(src).rules[0]
   t.alike(rule.paths, { type: 'decision', list: ['runner/here', 'runner/named'] })
   const ev = (path) => ({ seq: 0, actor: 'x', type: 'decision', data: { point: 'runner', path } })

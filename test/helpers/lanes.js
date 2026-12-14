@@ -4,7 +4,7 @@
 //                         └── three (tag v1.9.0) ── four (HEAD, branch feature)
 //
 // so latest-tag:v* from HEAD is v1.10.0 (version order, not date, and v2.0.0 isn't reachable)
-// and merge-base:main is two. proof/lanes is a case whose one scenario, probe, records what
+// and merge-base:main is two. evidently/lanes is a case whose one scenario, probe, records what
 // it saw in a `probe` event: its lane, every build's marker, a service, the network and files.
 const fs = require('fs')
 const os = require('os')
@@ -17,10 +17,10 @@ const net = require('net')
 const os = require('os')
 const env = process.env
 if (env.PROBE_SKIP) {
-  console.error('PROOF_BUILD_OLD is not set')
+  console.error('EVIDENTLY_BUILD_OLD is not set')
   process.exit(77)
 }
-const s = require(env.PROOF_LIB + '/scenario')()
+const s = require(env.EVIDENTLY_LIB + '/scenario')()
 const connect = (host, port) => new Promise((resolve) => {
   const c = net.connect({ host, port, timeout: 1500 })
   c.on('connect', () => { c.destroy(); resolve('ok') })
@@ -28,11 +28,11 @@ const connect = (host, port) => new Promise((resolve) => {
   c.on('timeout', () => { c.destroy(); resolve('timeout') })
 })
 ;(async () => {
-  const d = { lane: env.PROOF_LANE || 'after' }
+  const d = { lane: env.EVIDENTLY_LANE || 'after' }
   for (const k of Object.keys(env)) {
-    if (!k.startsWith('PROOF_BUILD_')) continue
+    if (!k.startsWith('EVIDENTLY_BUILD_')) continue
     const m = path.join(env[k], 'marker.txt')
-    d[k.slice(12).toLowerCase()] = fs.existsSync(m) ? fs.readFileSync(m, 'utf8').trim() : 'none'
+    d[k.slice('EVIDENTLY_BUILD_'.length).toLowerCase()] = fs.existsSync(m) ? fs.readFileSync(m, 'utf8').trim() : 'none'
     if (fs.existsSync(path.join(env[k], 'built.txt'))) d.built = true
   }
   if (env.SVC) d.service = await connect('127.0.0.1', JSON.parse(env.SVC).port)
@@ -46,7 +46,7 @@ const connect = (host, port) => new Promise((resolve) => {
     try { fs.writeFileSync(path.join(__dirname, '..', 'written.txt'), '1'); d.repoWritable = true } catch { d.repoWritable = false }
     if (env.MOUNTED) d.mounted = fs.readFileSync(path.join(env.MOUNTED, 'data.txt'), 'utf8').trim()
   }
-  if (env.PROOF_SHOTS_DIR) fs.writeFileSync(path.join(env.PROOF_SHOTS_DIR, 'login.png'), Buffer.from('89504e470d0a1a0a', 'hex'))
+  if (env.EVIDENTLY_SHOTS_DIR) fs.writeFileSync(path.join(env.EVIDENTLY_SHOTS_DIR, 'login.png'), Buffer.from('89504e470d0a1a0a', 'hex'))
   if (env.PROBE_BAD_FRESH && s.seed > 1000) d.bad = true
   s.sim.emit('probe', d)
   s.close()
@@ -67,7 +67,7 @@ const CONTRACT = `# Contract: lanes@0
 ## Rules
 
 ### L-01: The after lane runs the probe
-- proof: determinism
+- evidence: determinism
 - scenario: probe
 - shots: none: a probe draws nothing
 
@@ -76,7 +76,7 @@ expect probe {lane: after}
 \`\`\`
 
 ### L-02: The mixed lane sees each build
-- proof: determinism
+- evidence: determinism
 - lane: mixed
 - scenario: probe
 - shots: none: a probe draws nothing
@@ -86,7 +86,7 @@ expect probe {lane: mixed, old: one, base: two, head: four, built: true}
 \`\`\`
 
 ### L-03: A lane whose build has no tag
-- proof: determinism
+- evidence: determinism
 - lane: notag
 - scenario: probe
 - shots: none: a probe draws nothing
@@ -96,7 +96,7 @@ expect probe {}
 \`\`\`
 
 ### L-04: A scenario that can't run here
-- proof: determinism
+- evidence: determinism
 - lane: skip
 - scenario: probe
 - shots: none: a probe draws nothing
@@ -106,7 +106,7 @@ expect probe {}
 \`\`\`
 
 ### L-05: A service is ready before the scenarios
-- proof: determinism
+- evidence: determinism
 - lane: svc
 - scenario: probe
 - shots: none: a probe draws nothing
@@ -116,7 +116,7 @@ expect probe {service: ok}
 \`\`\`
 
 ### L-06: In the dummy-network sandbox, nothing leaves and loopback works
-- proof: determinism
+- evidence: determinism
 - lane: box
 - scenario: probe
 - shots: login
@@ -126,7 +126,7 @@ expect probe {lane: box, service: ok, internet: !ok, ifaces: "d0,lo", homeFresh:
 \`\`\`
 
 ### L-07: In the no-network sandbox, there's only loopback
-- proof: determinism
+- evidence: determinism
 - lane: boxnone
 - scenario: probe
 - shots: none: a probe draws nothing
@@ -136,28 +136,28 @@ expect probe {internet: !ok, ifaces: lo}
 \`\`\`
 
 ### L-08: The login screen reads well
-- proof: human
+- evidence: human
 - lane: box
 - shots: login, settings
 `
 
 function lanesRepo(t, { contract = CONTRACT, lanes = {}, ci } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-lanes-')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-lanes-')))
   t.teardown(() => fs.rmSync(root, { recursive: true, force: true }))
   const g = (...args) => git(root, ...args)
   g('init', '-q', '-b', 'main')
-  g('config', 'user.name', 'proof test')
+  g('config', 'user.name', 'evidently test')
   g('config', 'user.email', 'test@example.invalid')
   g('config', 'commit.gpgsign', 'false')
   g('config', 'tag.gpgsign', 'false')
-  fs.writeFileSync(path.join(root, '.gitignore'), '.proof/\n')
+  fs.writeFileSync(path.join(root, '.gitignore'), '.evidently/\n')
   const mark = (m, tag) => {
     fs.writeFileSync(path.join(root, 'marker.txt'), m + '\n')
     g('add', '-A')
     g('commit', '-q', '-m', m)
     if (tag) g('tag', tag)
   }
-  const dir = path.join(root, 'proof', 'lanes')
+  const dir = path.join(root, 'evidently', 'lanes')
   fs.mkdirSync(path.join(dir, 'scenarios'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'scenarios', 'probe.js'), PROBE)
   fs.writeFileSync(path.join(root, 'svc.js'), SERVICE)
@@ -186,7 +186,7 @@ function lanesRepo(t, { contract = CONTRACT, lanes = {}, ci } = {}) {
     )
   }
   if (ci) config.ci = ci
-  fs.writeFileSync(path.join(dir, 'proof.json'), JSON.stringify(config, null, 2))
+  fs.writeFileSync(path.join(dir, 'evidently.json'), JSON.stringify(config, null, 2))
   mark('one', 'v1.10.0')
   mark('two', 'v1.2.0')
   g('checkout', '-q', '-b', 'feature')

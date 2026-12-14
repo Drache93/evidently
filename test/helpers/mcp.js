@@ -1,4 +1,4 @@
-// An MCP session with proof's server over stdio, for tests
+// An MCP session with evidently's server over stdio, for tests
 const path = require('path')
 const { spawn } = require('child_process')
 

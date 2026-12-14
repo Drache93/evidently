@@ -10,7 +10,7 @@ const { linkingRepo, state } = require('./helpers/repo')
 
 const BIN = path.join(__dirname, '..', 'bin.js')
 
-function proof(cwd, args) {
+function evidently(cwd, args) {
   const env = Object.assign({}, process.env)
   for (const k of ['NO_COLOR', 'FORCE_COLOR', 'COLORTERM', 'GIT_DIR', 'GIT_INDEX_FILE']) delete env[k]
   const r = spawnSync(process.execPath, [BIN, '-C', cwd, ...args], { env, encoding: 'utf8' })
@@ -18,7 +18,7 @@ function proof(cwd, args) {
 }
 
 function scratch() {
-  return fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('proof-variant-'))
+  return fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('evidently-variant-'))
 }
 
 function statuses(m) {
@@ -53,11 +53,11 @@ test('the variant is HEAD plus the uncommitted and untracked changes; nothing is
   fs.mkdirSync(path.join(repo.root, 'node_modules', 'dep'), { recursive: true })
   fs.writeFileSync(path.join(repo.root, 'node_modules', 'dep', 'index.js'), 'module.exports = 1\n')
   fs.appendFileSync(path.join(repo.root, '.gitignore'), 'node_modules/\n')
-  fs.appendFileSync(path.join(repo.dir, 'scenarios', 'sync.js'), "require('fs').writeFileSync(process.env.PROOF_TRACE + '.seen', JSON.stringify({ dep: require('dep'), notes: require('fs').existsSync(require('path').join(__dirname, '..', 'notes.txt')), staged: require('fs').existsSync(require('path').join(__dirname, '..', 'staged.txt')) }))\n")
+  fs.appendFileSync(path.join(repo.dir, 'scenarios', 'sync.js'), "require('fs').writeFileSync(process.env.EVIDENTLY_TRACE + '.seen', JSON.stringify({ dep: require('dep'), notes: require('fs').existsSync(require('path').join(__dirname, '..', 'notes.txt')), staged: require('fs').existsSync(require('path').join(__dirname, '..', 'staged.txt')) }))\n")
   const before = state(repo.root)
   const left = scratch()
   // a bug that changes only a comment, put in on top of the uncommitted change
-  const harmless = path.join(os.tmpdir(), `proof-harmless-${process.pid}.patch`)
+  const harmless = path.join(os.tmpdir(), `evidently-harmless-${process.pid}.patch`)
   t.teardown(() => fs.rmSync(harmless, { force: true }))
   fs.writeFileSync(harmless, ['diff --git a/link.js b/link.js', '--- a/link.js', '+++ b/link.js', '@@ -1,2 +1,2 @@', '-// The code the linking example proves: a toy phone-to-mac link. The phone sends', '+// The code the linking example proves: a toy phone-to-mac link! The phone sends', ' // messages over a connection and resends what a dropped connection lost; the mac', ''].join('\n'))
   const bug = { name: 'harmless', from: 'x', caughtBy: ['LINK-02'], source: { kind: 'patch', file: harmless } }
@@ -80,7 +80,7 @@ test('the variant is HEAD plus the uncommitted and untracked changes; nothing is
 test('prove: after, before and bugs; the manifest has every section', async (t) => {
   const repo = linkingRepo(t)
   const before = state(repo.root)
-  const r = proof(repo.root, ['prove', 'linking', '--base', 'HEAD~1', '--seeds', '10'])
+  const r = evidently(repo.root, ['prove', 'linking', '--base', 'HEAD~1', '--seeds', '10'])
   t.is(r.code, 0, r.stdout + r.stderr)
   t.ok(/^ {2}✔ LINK-01 {11}guard: met before and after$/m.test(r.stdout), r.stdout)
   t.ok(/^ {2}✔ LINK-02 {11}new: not met before the change$/m.test(r.stdout))
@@ -89,7 +89,7 @@ test('prove: after, before and bugs; the manifest has every section', async (t) 
   t.ok(/^ {2}✔ no-error-listener {2}caught by LINK-01$/m.test(r.stdout))
   t.ok(/^ {2}✔ renamed-ids {8}caught by LINK-04 on mixed$/m.test(r.stdout))
   t.ok(/^✔ proven: every rule met after the change, 1 new rule not met before it, 3 guards held, 3 of 3 bugs caught$/m.test(r.stdout))
-  const md = fs.readFileSync(path.join(repo.dir, '.proof', 'manifest.md'), 'utf8')
+  const md = fs.readFileSync(path.join(repo.dir, '.evidently', 'manifest.md'), 'utf8')
   t.ok(/^## Evidence$/m.test(md))
   t.ok(/^### Before the change \(HEAD~1\)$/m.test(md))
   t.ok(/^\| LINK-01 .* \| ✅ met \| ✅ met \| ✅ guard: met before and after \|$/m.test(md))
@@ -99,7 +99,7 @@ test('prove: after, before and bugs; the manifest has every section', async (t) 
   t.ok(/^\| LINK-04 \(mixed\) .* \| ✅ met \| on lane mixed \| ✅ guard: met before the change \|$/m.test(md))
   t.ok(/^\| renamed-ids \| bugs\/renamed-ids\.patch \| ✅ caught by LINK-04 on mixed \(not met: \d+ failing: compat@mixed seed \d+: /m.test(md))
   t.ok(/^✅ 3 caught$/m.test(md))
-  const json = JSON.parse(fs.readFileSync(path.join(repo.dir, '.proof', 'manifest.json'), 'utf8'))
+  const json = JSON.parse(fs.readFileSync(path.join(repo.dir, '.evidently', 'manifest.json'), 'utf8'))
   t.is(json.prove.ok, true)
   t.alike(json.prove.bugs.map((b) => [b.name, b.status, b.lanes]), [['lag', 'caught', ['after']], ['no-error-listener', 'caught', ['after']], ['renamed-ids', 'caught', ['mixed']]])
   t.alike(json.prove.bugs[2].on, { 'LINK-04': ['mixed'] })
@@ -115,7 +115,7 @@ test('prove: a rule met before the change too is flagged, and fails only with --
   t.is(r.ok, true)
   t.is(r.before.rules.find((x) => x.id === 'LINK-01').verdict, 'flagged')
   t.ok(r.warnings.some((w) => /LINK-01 is met before the change too/.test(w)))
-  const strict = proof(repo.root, ['prove', 'linking', '--base', 'HEAD~1', '--seeds', '5', '--strict'])
+  const strict = evidently(repo.root, ['prove', 'linking', '--base', 'HEAD~1', '--seeds', '5', '--strict'])
   t.is(strict.code, 1)
   t.ok(/^✘ LINK-01 is met before the change too/m.test(strict.stdout))
 })
@@ -135,18 +135,18 @@ test('prove: a missed bug fails', async (t) => {
   // a "bug" that changes nothing the rules can see
   fs.writeFileSync(path.join(repo.dir, 'bugs', 'harmless.patch'), ['diff --git a/link.js b/link.js', '--- a/link.js', '+++ b/link.js', '@@ -1,2 +1,2 @@', '-// The code the linking example proves: a toy phone-to-mac link. The phone sends', '+// The code the linking example proves: a toy phone-to-mac link! The phone sends', ' // messages over a connection and resends what a dropped connection lost; the mac', ''].join('\n'))
   addBug(repo.dir, '| harmless | bugs/harmless.patch | LINK-02 |')
-  const r = proof(repo.root, ['prove', 'linking', '--seeds', '5'])
+  const r = evidently(repo.root, ['prove', 'linking', '--seeds', '5'])
   t.is(r.code, 1)
   t.ok(/^ {2}✘ harmless +missed: LINK-02 met with the bug put back$/m.test(r.stdout), r.stdout)
   t.ok(/^✘ bug harmless is missed: LINK-02 met with the bug put back$/m.test(r.stdout))
   t.ok(/^✘ not proven: 1 problem$/m.test(r.stdout))
-  t.ok(/\| harmless \| bugs\/harmless\.patch \| ❌ missed: LINK-02 met with the bug put back \|/.test(fs.readFileSync(path.join(repo.dir, '.proof', 'manifest.md'), 'utf8')))
+  t.ok(/\| harmless \| bugs\/harmless\.patch \| ❌ missed: LINK-02 met with the bug put back \|/.test(fs.readFileSync(path.join(repo.dir, '.evidently', 'manifest.md'), 'utf8')))
 })
 
 test('bug add --fix: a table row, no file; the reverse of the fix leaves the contract out', async (t) => {
   const repo = linkingRepo(t)
   const before = state(repo.root)
-  const r = proof(repo.root, ['bug', 'add', 'linking', 'late-save', '--fix', repo.fix.slice(0, 9), '--caught-by', 'LINK-02', '--json'])
+  const r = evidently(repo.root, ['bug', 'add', 'linking', 'late-save', '--fix', repo.fix.slice(0, 9), '--caught-by', 'LINK-02', '--json'])
   t.is(r.code, 0, r.stderr)
   const out = JSON.parse(r.stdout)
   t.is(out.row, `| late-save | fix ${repo.fix.slice(0, 12)} | LINK-02 |`)
@@ -167,15 +167,15 @@ test('bug add --fix: a table row, no file; the reverse of the fix leaves the con
   const ran = await variant.runVariant([{ dir: repo.dir }], { bug }, { seeds: 5 })
   t.alike(variant.verdict(bug, ran).status, 'caught')
 
-  t.ok(/already in/.test(proof(repo.root, ['bug', 'add', 'linking', 'late-save', '--fix', repo.fix, '--caught-by', 'LINK-02']).stderr))
-  t.ok(/isn't a rule of/.test(proof(repo.root, ['bug', 'add', 'linking', 'x', '--fix', repo.fix, '--caught-by', 'LINK-09']).stderr))
+  t.ok(/already in/.test(evidently(repo.root, ['bug', 'add', 'linking', 'late-save', '--fix', repo.fix, '--caught-by', 'LINK-02']).stderr))
+  t.ok(/isn't a rule of/.test(evidently(repo.root, ['bug', 'add', 'linking', 'x', '--fix', repo.fix, '--caught-by', 'LINK-09']).stderr))
   const contract = path.join(repo.dir, 'contract.md')
-  fs.writeFileSync(contract, fs.readFileSync(contract, 'utf8').replace('## Bugs', '### LINK-05: The link feels instant\n- proof: human\n\n## Bugs'))
-  t.ok(/LINK-05 is a gap \(a human rule with no check\), so no run can catch a bug with it/.test(proof(repo.root, ['bug', 'add', 'linking', 'x', '--fix', repo.fix, '--caught-by', 'LINK-05']).stderr))
-  t.ok(/no commit "nope"/.test(proof(repo.root, ['bug', 'add', 'linking', 'x', '--fix', 'nope', '--caught-by', 'LINK-02']).stderr))
+  fs.writeFileSync(contract, fs.readFileSync(contract, 'utf8').replace('## Bugs', '### LINK-05: The link feels instant\n- evidence: human\n\n## Bugs'))
+  t.ok(/LINK-05 is a gap \(a human rule with no check\), so no run can catch a bug with it/.test(evidently(repo.root, ['bug', 'add', 'linking', 'x', '--fix', repo.fix, '--caught-by', 'LINK-05']).stderr))
+  t.ok(/no commit "nope"/.test(evidently(repo.root, ['bug', 'add', 'linking', 'x', '--fix', 'nope', '--caught-by', 'LINK-02']).stderr))
   // a fix on HEAD's branch but not yet on the base is an open PR: nothing to say
   repo.git('update-ref', 'refs/remotes/origin/HEAD', repo.git('rev-parse', 'HEAD~1').trim())
-  const open = JSON.parse(proof(repo.root, ['bug', 'add', 'linking', 'in-pr', '--fix', repo.fix, '--caught-by', 'LINK-02', '--json']).stdout)
+  const open = JSON.parse(evidently(repo.root, ['bug', 'add', 'linking', 'in-pr', '--fix', repo.fix, '--caught-by', 'LINK-02', '--json']).stdout)
   t.alike(open.warnings, [])
   const lint = lintContract(loadContract(path.join(repo.dir, 'contract.md')))
   t.absent(lint.warnings.some((w) => /^bug in-pr:/.test(w)))
@@ -218,16 +218,16 @@ test('a fix commit after a squash merge: found on the base by its subject or PR 
   t.ok(/^bug by-pr: commit 0123456789ab isn't in this clone/.test(warns()[0]))
 })
 
-test('bug save: the patch goes to the proof-bugs branch, with no checkout, and runs from there', async (t) => {
+test('bug save: the patch goes to the evidently-bugs branch, with no checkout, and runs from there', async (t) => {
   const repo = linkingRepo(t)
   const head = repo.git('symbolic-ref', 'HEAD')
   // the bug, made by hand in the working tree, then saved and undone
   spawnSync('git', ['apply', '--directory=linking', 'linking/bugs/lag.patch'], { cwd: repo.root })
   const before = state(repo.root)
-  const r = proof(repo.root, ['bug', 'save', 'linking', 'lag-ref', '--diff', 'HEAD', '--caught-by', 'LINK-02', '--json'])
+  const r = evidently(repo.root, ['bug', 'save', 'linking', 'lag-ref', '--diff', 'HEAD', '--caught-by', 'LINK-02', '--json'])
   t.is(r.code, 0, r.stderr)
   const out = JSON.parse(r.stdout)
-  t.is(out.ref, 'proof-bugs')
+  t.is(out.ref, 'evidently-bugs')
   t.is(out.file, 'linking/lag-ref.patch')
   t.is(out.row, '| lag-ref | ref lag-ref | LINK-02 |')
   // the working tree changed only in the contract's new row; the index, HEAD and branch are as they were
@@ -237,8 +237,8 @@ test('bug save: the patch goes to the proof-bugs branch, with no checkout, and r
   t.is(repo.git('symbolic-ref', 'HEAD'), head)
   const lines = (x) => x.split('\n').filter(Boolean).sort()
   t.alike(lines(after.status), lines(before.status + ' M linking/contract.md\n'), 'only the contract changed')
-  t.ok(/^diff --git a\/link\.js b\/link\.js$/m.test(repo.git('show', 'proof-bugs:linking/lag-ref.patch')), 'paths relative to the case cwd')
-  t.is(repo.git('ls-tree', '-r', '--name-only', 'proof-bugs'), 'linking/lag-ref.patch\n', 'an orphan branch with only the patch')
+  t.ok(/^diff --git a\/link\.js b\/link\.js$/m.test(repo.git('show', 'evidently-bugs:linking/lag-ref.patch')), 'paths relative to the case cwd')
+  t.is(repo.git('ls-tree', '-r', '--name-only', 'evidently-bugs'), 'linking/lag-ref.patch\n', 'an orphan branch with only the patch')
 
   // undo the hand-made bug; the saved one runs from the branch
   repo.git('checkout', '--', 'linking/link.js')
@@ -248,26 +248,26 @@ test('bug save: the patch goes to the proof-bugs branch, with no checkout, and r
   t.is(variant.verdict(bug, ran).status, 'caught')
 
   // saving again refreshes it: a second commit on the branch, the same row
-  const again = JSON.parse(proof(repo.root, ['bug', 'save', 'linking', 'lag-ref', '--from', path.join(repo.dir, 'bugs', 'lag.patch'), '--json']).stdout)
-  t.is(repo.git('rev-list', '--count', 'proof-bugs').trim(), '2')
+  const again = JSON.parse(evidently(repo.root, ['bug', 'save', 'linking', 'lag-ref', '--from', path.join(repo.dir, 'bugs', 'lag.patch'), '--json']).stdout)
+  t.is(repo.git('rev-list', '--count', 'evidently-bugs').trim(), '2')
   t.is(again.row, '| lag-ref | ref lag-ref | LINK-02 |', 'caught-by kept')
   t.is(fs.readFileSync(path.join(repo.dir, 'contract.md'), 'utf8').split('| lag-ref |').length, 2, 'one row')
 })
 
 test('a stale bug is neither caught nor missed; it fails prove only with --strict', async (t) => {
   const repo = linkingRepo(t)
-  const stale = path.join(os.tmpdir(), `proof-stale-${process.pid}.patch`)
+  const stale = path.join(os.tmpdir(), `evidently-stale-${process.pid}.patch`)
   t.teardown(() => fs.rmSync(stale, { force: true }))
   fs.writeFileSync(stale, ['diff --git a/link.js b/link.js', '--- a/link.js', '+++ b/link.js', '@@ -1,1 +1,1 @@', '-// a line that is not there', '+// another', ''].join('\n'))
-  t.is(proof(repo.root, ['bug', 'save', 'linking', 'old', '--from', stale, '--caught-by', 'LINK-02']).code, 0)
+  t.is(evidently(repo.root, ['bug', 'save', 'linking', 'old', '--from', stale, '--caught-by', 'LINK-02']).code, 0)
   const r = await variant.prove({ kind: 'case', dir: repo.dir }, { seeds: 3 })
   const b = r.bugs.find((x) => x.name === 'old')
   t.is(b.status, 'stale')
-  t.ok(/no longer applies to the code .*refresh it with proof bug save onto proof-bugs/.test(b.reason))
+  t.ok(/no longer applies to the code .*refresh it with evidently bug save onto evidently-bugs/.test(b.reason))
   t.is(r.ok, true)
   t.ok(r.warnings.some((w) => /^bug old is stale/.test(w)))
   t.ok(/\| old \| ref old \| ⚠️ stale: /.test(r.markdown))
-  const strict = proof(repo.root, ['prove', 'linking', '--seeds', '3', '--strict'])
+  const strict = evidently(repo.root, ['prove', 'linking', '--seeds', '3', '--strict'])
   t.is(strict.code, 1)
   t.ok(/^ {2}\? old +stale$/m.test(strict.stdout))
 })
@@ -278,11 +278,11 @@ test('a bug on a branch that was never fetched is unavailable, not a failure', a
   const r = await variant.prove({ kind: 'case', dir: repo.dir }, { seeds: 3 })
   const b = r.bugs.find((x) => x.name === 'ghost')
   t.is(b.status, 'unavailable')
-  t.ok(/no proof-bugs branch here: fetch it/.test(b.reason))
+  t.ok(/no evidently-bugs branch here: fetch it/.test(b.reason))
   t.is(r.ok, true)
   t.ok(/\| ghost \| ref ghost \| ⛔ unavailable: /.test(r.markdown))
   const lint = lintContract(loadContract(path.join(repo.dir, 'contract.md')))
-  t.ok(lint.warnings.some((w) => /^bug ghost: unavailable: no proof-bugs branch/.test(w)))
+  t.ok(lint.warnings.some((w) => /^bug ghost: unavailable: no evidently-bugs branch/.test(w)))
   // a fix commit this clone doesn't have is unavailable too
   addBug(repo.dir, '| gone | fix 0123456789ab | LINK-02 |')
   const again = await variant.prove({ kind: 'case', dir: repo.dir }, { seeds: 3 })
@@ -291,32 +291,32 @@ test('a bug on a branch that was never fetched is unavailable, not a failure', a
 
 test('run --bug and --bugs from the command line, as JSON', (t) => {
   const repo = linkingRepo(t)
-  const one = proof(repo.root, ['run', 'linking', '--bug', 'lag', '--seeds', '3', '--json'])
+  const one = evidently(repo.root, ['run', 'linking', '--bug', 'lag', '--seeds', '3', '--json'])
   t.is(one.code, 1, 'a rule is not met')
   const v = JSON.parse(one.stdout).variants
   t.is(v.length, 1)
   t.is(v[0].name, 'bug-lag')
   t.is(v[0].verdict.status, 'caught')
   t.ok(fs.existsSync(path.join(v[0].traces, 'sync', '1.ndjson')))
-  const all = JSON.parse(proof(repo.root, ['run', 'linking', '--bugs', '--seeds', '3', '--json']).stdout).variants
+  const all = JSON.parse(evidently(repo.root, ['run', 'linking', '--bugs', '--seeds', '3', '--json']).stdout).variants
   t.alike(all.map((x) => [x.bug, x.verdict.status]), [['lag', 'caught'], ['no-error-listener', 'caught'], ['renamed-ids', 'cant-run']], 'renamed-ids is caught on the mixed lane, which --bugs alone does not run')
   t.ok(/LINK-04 didn't run on after: run it on its lane \(--lane\)/.test(all[2].verdict.reason))
-  const mixed = JSON.parse(proof(repo.root, ['run', 'linking', '--bug', 'renamed-ids', '--lane', 'mixed', '--seeds', '3', '--json']).stdout).variants
+  const mixed = JSON.parse(evidently(repo.root, ['run', 'linking', '--bug', 'renamed-ids', '--lane', 'mixed', '--seeds', '3', '--json']).stdout).variants
   t.is(mixed[0].verdict.status, 'caught', 'run --bug --lane runs that lane against the bugged code')
   t.is(mixed[0].manifest.lane, 'mixed')
-  const text = proof(repo.root, ['run', 'linking', '--bug', 'lag', '--seeds', '3'])
-  t.ok(/^proof run {2}toy-linking@0 · bug lag \(bugs\/lag\.patch\) · strict order · sync ×3$/m.test(text.stdout))
+  const text = evidently(repo.root, ['run', 'linking', '--bug', 'lag', '--seeds', '3'])
+  t.ok(/^evidently run {2}toy-linking@0 · bug lag \(bugs\/lag\.patch\) · strict order · sync ×3$/m.test(text.stdout))
   t.ok(/^✔ lag {2}caught by LINK-02$/m.test(text.stdout))
-  t.ok(/no bug "nope"/.test(proof(repo.root, ['run', 'linking', '--bug', 'nope']).stderr))
-  t.ok(/different variants/.test(proof(repo.root, ['run', 'linking', '--bug', 'lag', '--at', 'HEAD']).stderr))
-  const replay = proof(repo.root, ['replay', 'linking', 'sync', '1', '--bug', 'lag', '--times', '2', '--json'])
+  t.ok(/no bug "nope"/.test(evidently(repo.root, ['run', 'linking', '--bug', 'nope']).stderr))
+  t.ok(/different variants/.test(evidently(repo.root, ['run', 'linking', '--bug', 'lag', '--at', 'HEAD']).stderr))
+  const replay = evidently(repo.root, ['replay', 'linking', 'sync', '1', '--bug', 'lag', '--times', '2', '--json'])
   t.is(JSON.parse(replay.stdout).distinctStrict, 1)
 })
 
 test('variants need a git repo', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-nogit-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-nogit-'))
   t.teardown(() => fs.rmSync(dir, { recursive: true, force: true }))
-  fs.cpSync(path.join(__dirname, '..', 'examples', 'linking'), dir, { recursive: true, filter: (src) => !src.includes('.proof') })
+  fs.cpSync(path.join(__dirname, '..', 'examples', 'linking'), dir, { recursive: true, filter: (src) => !src.includes('.evidently') })
   const bug = runner.loadCase(dir).contract.bugs[0]
   const r = await variant.runVariant([{ dir }], { bug }, { seeds: 1 })
   t.is(r.status, 'unavailable')
@@ -327,7 +327,7 @@ test('lint: a bad ## Bugs table', (t) => {
   const repo = linkingRepo(t)
   const file = path.join(repo.dir, 'contract.md')
   fs.writeFileSync(path.join(repo.dir, 'bugs', 'big.patch'), 'x'.repeat(65 * 1024))
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('## Bugs', '### LINK-05: The link feels instant\n- proof: human\n\n## Bugs'))
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('## Bugs', '### LINK-05: The link feels instant\n- evidence: human\n\n## Bugs'))
   addBug(repo.dir, ['| lag | fix 0123456 | LINK-02 |', '| typo | bugs/lag.patch | LINK-09 |', '| missing | bugs/none.patch | LINK-02 |', '| eyes | bugs/lag.patch | LINK-05 |', '| archive | wrn state.wrn.tar.gz | LINK-02 |', '| what | somewhere | LINK-02 |', '| orphan | bugs/lag.patch | |', '| huge | bugs/big.patch | LINK-02 |'].join('\n'))
   const l = lintContract(loadContract(file))
   const has = (re) => l.errors.some((e) => re.test(e))
@@ -340,29 +340,29 @@ test('lint: a bad ## Bugs table', (t) => {
   t.ok(has(/^bug orphan: no rule says it catches it/), 'no rule')
   t.ok(has(/^bug huge: bugs\/big\.patch is 65 KB, over 64 KB/), 'too big')
   t.ok(l.warnings.some((w) => /^bug no-error-listener: a patch file in the repo grows main/.test(w)))
-  const cli = proof(repo.root, ['lint', 'linking'])
+  const cli = evidently(repo.root, ['lint', 'linking'])
   t.is(cli.code, 1)
 })
 
 test('a feature: prove every part, a bug caught by another part\'s rule', async (t) => {
   const { git } = require('./helpers/repo')
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-feat-')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-feat-')))
   t.teardown(() => fs.rmSync(root, { recursive: true, force: true }))
   git(root, 'init', '-q', '-b', 'main')
-  git(root, 'config', 'user.name', 'proof test')
+  git(root, 'config', 'user.name', 'evidently test')
   git(root, 'config', 'user.email', 'test@example.invalid')
   git(root, 'config', 'commit.gpgsign', 'false')
-  fs.writeFileSync(path.join(root, '.gitignore'), '.proof/\n')
+  fs.writeFileSync(path.join(root, '.gitignore'), '.evidently/\n')
   fs.writeFileSync(path.join(root, 'lib.js'), 'module.exports = { ok: false }\n')
-  const feat = path.join(root, 'proof', 'feat')
+  const feat = path.join(root, 'evidently', 'feat')
   fs.mkdirSync(feat, { recursive: true })
   fs.writeFileSync(path.join(feat, 'requirements.md'), '- **AC1:** it works\n')
   for (const [part, id] of [['core', 'CORE-01'], ['app', 'APP-01']]) {
     fs.mkdirSync(path.join(feat, part, 'scenarios'), { recursive: true })
-    fs.writeFileSync(path.join(feat, part, 'proof.json'), JSON.stringify({ command: 'node {scenario}.js', cwd: '../../..', scenarios: 'scenarios' }))
-    fs.writeFileSync(path.join(feat, part, 'scenarios', `${part}.js`), "const s = require(process.env.PROOF_LIB + '/scenario')()\nif (require('../../../../lib').ok) s.trace.actor('x').emit('a.x', {})\ns.close()\n")
-    fs.writeFileSync(path.join(root, `${part}.js`), `require('./proof/feat/${part}/scenarios/${part}.js')\n`)
-    fs.writeFileSync(path.join(feat, part, 'contract.md'), `# Contract: ${part}@0\n\n## Events\n\n| Event | Data |\n|---|---|\n| \`a.x\` | |\n\n## Rules\n\n### ${id}: it works\n- proof: determinism\n- covers: AC1\n- scenario: ${part}\n\n\`\`\`check\nexpect a.x\n\`\`\`\n`)
+    fs.writeFileSync(path.join(feat, part, 'evidently.json'), JSON.stringify({ command: 'node {scenario}.js', cwd: '../../..', scenarios: 'scenarios' }))
+    fs.writeFileSync(path.join(feat, part, 'scenarios', `${part}.js`), "const s = require(process.env.EVIDENTLY_LIB + '/scenario')()\nif (require('../../../../lib').ok) s.trace.actor('x').emit('a.x', {})\ns.close()\n")
+    fs.writeFileSync(path.join(root, `${part}.js`), `require('./evidently/feat/${part}/scenarios/${part}.js')\n`)
+    fs.writeFileSync(path.join(feat, part, 'contract.md'), `# Contract: ${part}@0\n\n## Events\n\n| Event | Data |\n|---|---|\n| \`a.x\` | |\n\n## Rules\n\n### ${id}: it works\n- evidence: determinism\n- covers: AC1\n- scenario: ${part}\n\n\`\`\`check\nexpect a.x\n\`\`\`\n`)
   }
   git(root, 'add', '-A')
   git(root, 'commit', '-q', '-m', 'broken')
@@ -371,28 +371,28 @@ test('a feature: prove every part, a bug caught by another part\'s rule', async 
   const sha = git(root, 'rev-parse', 'HEAD').trim()
   fs.appendFileSync(path.join(feat, 'core', 'contract.md'), `\n## Bugs\n\n| Bug | From | Caught by |\n|---|---|---|\n| off | fix ${sha.slice(0, 12)} | CORE-01, app/APP-01 |\n`)
 
-  const lint = proof(root, ['lint', 'feat', '--json'])
+  const lint = evidently(root, ['lint', 'feat', '--json'])
   t.is(lint.code, 0, lint.stdout)
-  const r = proof(root, ['prove', 'feat', '--base', 'HEAD~1', '--json'])
+  const r = evidently(root, ['prove', 'feat', '--base', 'HEAD~1', '--json'])
   t.is(r.code, 0, r.stdout + r.stderr)
   const out = JSON.parse(r.stdout)
   t.alike(out.before.rules.map((x) => [x.id, x.verdict]), [['app/APP-01', 'new'], ['core/CORE-01', 'new']])
   t.alike(out.bugs.map((b) => [b.name, b.status, b.by]), [['core/off', 'caught', ['CORE-01', 'app/APP-01']]])
-  const md = fs.readFileSync(path.join(feat, '.proof', 'manifest.md'), 'utf8')
+  const md = fs.readFileSync(path.join(feat, '.evidently', 'manifest.md'), 'utf8')
   t.ok(/^\| core\/off \| fix \w{12} \| ✅ caught by CORE-01, app\/APP-01 /m.test(md))
 
   fs.appendFileSync(path.join(feat, 'core', 'contract.md'), '| typo | fix ' + sha.slice(0, 12) + ' | app/APP-09 |\n')
-  t.ok(/bug typo: caught by app\/APP-09, which doesn't exist/.test(proof(root, ['lint', 'feat']).stdout))
+  t.ok(/bug typo: caught by app\/APP-09, which doesn't exist/.test(evidently(root, ['lint', 'feat']).stdout))
 })
 
-test('lint warns when git does not ignore proof\'s run output', (t) => {
+test('lint warns when git does not ignore evidently\'s run output', (t) => {
   const repo = linkingRepo(t)
   const warn = () => lintContract(loadContract(path.join(repo.dir, 'contract.md'))).warnings.filter((w) => /run output/.test(w))
-  t.alike(warn(), [], '.proof/ in .gitignore: nothing to say')
-  fs.writeFileSync(path.join(repo.root, '.gitignore'), '/.proof/\n')
-  t.alike(warn(), ["git doesn't ignore proof's run output (linking/.proof): add the line `.proof/` to the repo's .gitignore"], 'only the root ignored: the part is named')
+  t.alike(warn(), [], '.evidently/ in .gitignore: nothing to say')
+  fs.writeFileSync(path.join(repo.root, '.gitignore'), '/.evidently/\n')
+  t.alike(warn(), ["git doesn't ignore evidently's run output (linking/.evidently): add the line `.evidently/` to the repo's .gitignore"], 'only the root ignored: the part is named')
   fs.writeFileSync(path.join(repo.root, '.gitignore'), '')
-  t.alike(warn(), ["git doesn't ignore proof's run output (linking/.proof, .proof): add the line `.proof/` to the repo's .gitignore"])
-  const cli = proof(repo.root, ['lint', 'linking'])
-  t.ok(/add the line `\.proof\/` to the repo's \.gitignore/.test(cli.stdout))
+  t.alike(warn(), ["git doesn't ignore evidently's run output (linking/.evidently, .evidently): add the line `.evidently/` to the repo's .gitignore"])
+  const cli = evidently(repo.root, ['lint', 'linking'])
+  t.ok(/add the line `\.evidently\/` to the repo's \.gitignore/.test(cli.stdout))
 })

@@ -1,20 +1,20 @@
 // A mixed-version run: the same seeded sends and deliveries through the last build's link
-// (PROOF_BUILD_OLD, a checkout of an older commit) and through the link as it is now. The old
+// (EVIDENTLY_BUILD_OLD, a checkout of an older commit) and through the link as it is now. The old
 // one's events are on the actors old-phone and old-mac. Like every scenario it asserts
 // nothing; LINK-04 judges the trace. Outside the mixed lane there's no old build, so it says
 // it can't run here (exit 77) rather than failing.
 const path = require('path')
-const scenario = require(process.env.PROOF_LIB + '/scenario')
+const scenario = require(process.env.EVIDENTLY_LIB + '/scenario')
 
-if (!process.env.PROOF_BUILD_OLD) {
-  console.error('PROOF_BUILD_OLD is not set: run it on the mixed lane')
+if (!process.env.EVIDENTLY_BUILD_OLD) {
+  console.error('EVIDENTLY_BUILD_OLD is not set: run it on the mixed lane')
   process.exit(77)
 }
 // this file's link.js, at the same place in the old checkout
 const here = path.join(__dirname, '..', 'link.js')
-const old = path.join(process.env.PROOF_BUILD_OLD, path.relative(process.env.PROOF_BUILD_HEAD, here))
+const old = path.join(process.env.EVIDENTLY_BUILD_OLD, path.relative(process.env.EVIDENTLY_BUILD_HEAD, here))
 if (!require('fs').existsSync(old)) {
-  console.error(`the old build has no ${path.relative(process.env.PROOF_BUILD_HEAD, here)}`)
+  console.error(`the old build has no ${path.relative(process.env.EVIDENTLY_BUILD_HEAD, here)}`)
   process.exit(77)
 }
 

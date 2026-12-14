@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Records the README's terminal demos (docs/demo-*.svg) as animated SVGs, from proof's real output.
+// Records the README's terminal demos (docs/demo-*.svg) as animated SVGs, from evidently's real output.
 // No recorder and no dependencies: each demo copies examples/linking to a temporary folder, makes
 // it a git repo (two commits: the code before the fix, then the fix, so variants have a before),
-// runs its commands there for real through /bin/sh (with `proof` on the PATH), and replays the coloured
+// runs its commands there for real through /bin/sh (with `evidently` on the PATH), and replays the coloured
 // output line by line with CSS keyframes. Each scene has a caption saying what to look for, and
 // may end in a callout. Rerun after a CLI change:
 //
@@ -20,30 +20,30 @@ const DOCS = path.join(ROOT, 'docs')
 // Each demo: a title, an optional hidden setup (commands whose output isn't shown), and scenes.
 // A scene's cmd is exactly what runs; it may be a function of what setup found (ctx).
 // `show` colours a plain file listing; `callout` is shown once the output is out.
-// Seed 1 of the bug variant's one run, kept under the case's .proof/variants/
-const LAG_TRACE = 'linking/.proof/variants/bug-lag/runs/*/sync/1.ndjson'
+// Seed 1 of the bug variant's one run, kept under the case's .evidently/variants/
+const LAG_TRACE = 'linking/.evidently/variants/bug-lag/runs/*/sync/1.ndjson'
 
 const DEMOS = {
   catch: {
     title: 'catch a bug',
     scenes: [
       {
-        caption: ['A contract is a markdown file of numbered rules, written before the code.', 'proof lint checks it on its own: syntax, scenarios, events no rule uses.'],
+        caption: ['A contract is a markdown file of numbered rules, written before the code.', 'evidently lint checks it on its own: syntax, scenarios, events no rule uses.'],
         note: 'lint the contract',
-        cmd: 'proof lint linking',
+        cmd: 'evidently lint linking',
         callout: 'No errors. Patch files suit only an example; the other warnings are events no rule checks.'
       },
       {
-        caption: ['proof run runs the seeded scenarios and checks every rule against their traces.', 'The first full run is saved as the baseline.'],
+        caption: ['evidently run runs the seeded scenarios and checks every rule against their traces.', 'The first full run is saved as the baseline.'],
         note: 'run the seeded scenarios, check every rule',
-        cmd: 'proof run linking --seeds 10',
+        cmd: 'evidently run linking --seeds 10',
         callout: 'LINK-03 needs a person to judge it, so it stays "human", never "met".'
       },
       {
         caption: ['--bug lag puts a real bug back from the contract\'s Bugs table: the mac saves what it applied', 'late, so a restart re-applies a message. It runs in a scratch worktree. Watch LINK-02.'],
         note: 'put a bug back',
-        cmd: 'proof run linking --bug lag --seeds 10',
-        callout: 'Caught: the failing seed, the check line and the event. Replay it with proof replay --bug lag'
+        cmd: 'evidently run linking --bug lag --seeds 10',
+        callout: 'Caught: the failing seed, the check line and the event. Replay it with evidently replay --bug lag'
       }
     ]
   },
@@ -51,31 +51,31 @@ const DEMOS = {
   debug: {
     title: 'debug a failure',
     setup: (ctx) => {
-      ctx.sh('proof run linking --seeds 10')
+      ctx.sh('evidently run linking --seeds 10')
     },
     scenes: [
       {
         caption: ['The bug is back and LINK-02 fails. Every run is seeded, and its trace is kept:', 'the last line says where.'],
         note: 'just the rule that failed',
-        cmd: 'proof run linking --bug lag --rule LINK-02 --seeds 10',
+        cmd: 'evidently run linking --bug lag --rule LINK-02 --seeds 10',
         callout: 'Seed 1 fails at event 8. Is it flaky, or does it fail every time?'
       },
       {
-        caption: ['proof replay re-runs one seed. With --times it counts the distinct traces it gets:', '1 means the failure reproduces exactly.'],
+        caption: ['evidently replay re-runs one seed. With --times it counts the distinct traces it gets:', '1 means the failure reproduces exactly.'],
         note: 'same seed, five times',
-        cmd: 'proof replay linking sync 1 --bug lag --times 5',
+        cmd: 'evidently replay linking sync 1 --bug lag --times 5',
         callout: 'One distinct hash over five runs: deterministic, so it can be fixed and checked.'
       },
       {
-        caption: ['proof events queries a trace by type, actor or regular expression.', 'Everything that happened to message m0:'],
+        caption: ['evidently events queries a trace by type, actor or regular expression.', 'Everything that happened to message m0:'],
         note: 'what happened to m0',
-        cmd: `proof events ${LAG_TRACE} --grep m0`,
+        cmd: `evidently events ${LAG_TRACE} --grep m0`,
         callout: 'm0 is applied at event 3, resent at 6, and applied again at 8.'
       },
       {
-        caption: ['proof step shows the events around the one the failure names.'],
+        caption: ['evidently step shows the events around the one the failure names.'],
         note: 'the steps around event 8',
-        cmd: `proof step ${LAG_TRACE} 8 --before 5 --after 1`,
+        cmd: `evidently step ${LAG_TRACE} 8 --before 5 --after 1`,
         callout: 'The mac restarted, asked for sync with have: 0 (it saved nothing), so m0 came again.'
       }
     ]
@@ -84,8 +84,8 @@ const DEMOS = {
   contract: {
     title: 'rules and checks',
     setup: (ctx) => {
-      fs.copyFileSync(ctx.lastTrace('proof run linking --seeds 1 --json'), path.join(ctx.dir, 'ok-seed-1.ndjson'))
-      fs.copyFileSync(ctx.lastTrace('proof run linking --bug lag --seeds 1 --json'), path.join(ctx.dir, 'lag-seed-1.ndjson'))
+      fs.copyFileSync(ctx.lastTrace('evidently run linking --seeds 1 --json'), path.join(ctx.dir, 'ok-seed-1.ndjson'))
+      fs.copyFileSync(ctx.lastTrace('evidently run linking --bug lag --seeds 1 --json'), path.join(ctx.dir, 'lag-seed-1.ndjson'))
     },
     scenes: [
       {
@@ -96,15 +96,15 @@ const DEMOS = {
         callout: 'forall binds $id to each msg.sent; once wants exactly one msg.applied with that id.'
       },
       {
-        caption: ['proof check runs rules against traces you already have: a saved seed, a CI run,', 'a real device. This trace is seed 1 of a run with the bug back.'],
+        caption: ['evidently check runs rules against traces you already have: a saved seed, a CI run,', 'a real device. This trace is seed 1 of a run with the bug back.'],
         note: 'check a trace you already have',
-        cmd: 'proof check linking lag-seed-1.ndjson --rule LINK-02',
+        cmd: 'evidently check linking lag-seed-1.ndjson --rule LINK-02',
         callout: 'Two matching events where the rule wants one: the clause and the event that broke it.'
       },
       {
         caption: ['A rule never passes vacuously. Strip every msg.sent from a good trace and LINK-02', "has nothing to hold over: it can't run, it isn't met."],
         note: 'a trace with nothing to check',
-        cmd: 'grep -v msg.sent ok-seed-1.ndjson > quiet.ndjson; proof check linking quiet.ndjson',
+        cmd: 'grep -v msg.sent ok-seed-1.ndjson > quiet.ndjson; evidently check linking quiet.ndjson',
         callout: 'LINK-01 still has drops to check, so it is met; LINK-02 says why it has no evidence.'
       }
     ]
@@ -114,19 +114,19 @@ const DEMOS = {
     title: 'the evidence',
     layout: 'cases',
     setup: (ctx) => {
-      ctx.sh('proof prove linking --base HEAD~1 --seeds 10')
+      ctx.sh('evidently prove linking --base HEAD~1 --seeds 10')
     },
     scenes: [
       {
-        caption: ['proof cases lists the cases it finds in ./proof, ./cases and $PROOF_CASES,', 'with each one\'s last result.'],
+        caption: ['evidently cases lists the cases it finds in ./evidently, ./cases and $EVIDENTLY_CASES,', 'with each one\'s last result.'],
         note: 'every case and its last run',
-        cmd: 'proof cases',
+        cmd: 'evidently cases',
         callout: 'Two rules met and one for a human, with every scenario written.'
       },
       {
-        caption: ['Every run writes .proof/manifest.md: the evidence a pull request carries. After proof prove it also', 'says what the rules did before the change and which bugs they catch. GitHub renders the tables.'],
+        caption: ['Every run writes .evidently/manifest.md: the evidence a pull request carries. After evidently prove it also', 'says what the rules did before the change and which bugs they catch. GitHub renders the tables.'],
         note: 'the manifest for the PR',
-        cmd: 'cat cases/linking/.proof/manifest.md',
+        cmd: 'cat cases/linking/.evidently/manifest.md',
         show: 'markdown',
         callout: 'Each rule says what backs it; each bug, the rule that caught it.'
       }
@@ -150,9 +150,9 @@ const DEMOS = {
         callout: 'In a real repo a bug is the fix commit (fix <sha>), so main carries no patches.'
       },
       {
-        caption: ['proof prove runs the contract three ways, each in a scratch git worktree: the code as it is,', 'the code before the change, and with each bug put back. It says in advance what must fail.'],
+        caption: ['evidently prove runs the contract three ways, each in a scratch git worktree: the code as it is,', 'the code before the change, and with each bug put back. It says in advance what must fail.'],
         note: 'after, before, and every bug',
-        cmd: 'proof prove linking --base HEAD~1 --seeds 10',
+        cmd: 'evidently prove linking --base HEAD~1 --seeds 10',
         callout: 'LINK-02 fails before the fix and holds after; each bug is caught by the rule that claims it.'
       }
     ]
@@ -162,22 +162,22 @@ const DEMOS = {
     title: 'one command for CI',
     scenes: [
       {
-        caption: ['The example\'s proof.json: a build (the commit before the fix), a mixed lane that runs the old', 'and new code side by side, and the pr profile: the stages a pull request must pass.'],
+        caption: ['The example\'s evidently.json: a build (the commit before the fix), a mixed lane that runs the old', 'and new code side by side, and the pr profile: the stages a pull request must pass.'],
         note: 'builds, lanes and a ci profile',
-        cmd: 'cat linking/proof.json',
+        cmd: 'cat linking/evidently.json',
         callout: 'LINK-04 says "- lane: mixed": it is judged only on that lane\'s runs.'
       },
       {
-        caption: ['proof ci runs every stage in order and writes one report: lint, after, before the change,', 'each known bug put back, then the mixed lane with the old build checked out beside the new.'],
+        caption: ['evidently ci runs every stage in order and writes one report: lint, after, before the change,', 'each known bug put back, then the mixed lane with the old build checked out beside the new.'],
         note: 'every stage, one report',
-        cmd: 'proof ci linking',
-        callout: 'Green. .proof/ci/report.md is the PR\'s evidence, and goes to the GitHub job summary.'
+        cmd: 'evidently ci linking',
+        callout: 'Green. .evidently/ci/report.md is the PR\'s evidence, and goes to the GitHub job summary.'
       },
       {
         caption: ['Put the lag bug back in the working tree, and ci stops at the first stage that fails:', 'after. What it would have run next is skipped, and it exits 1.'],
         note: 'a regression: stop at the first red stage',
-        cmd: 'git apply --directory=linking linking/bugs/lag.patch; proof ci linking',
-        callout: 'LINK-02 not met, with the seed and the event: replay it with proof replay.'
+        cmd: 'git apply --directory=linking linking/bugs/lag.patch; evidently ci linking',
+        callout: 'LINK-02 not met, with the seed and the event: replay it with evidently replay.'
       }
     ]
   },
@@ -188,12 +188,12 @@ const DEMOS = {
       {
         caption: ['run, prove, ci and check produce the evidence; bug lists the bugs rules must catch; replay, events,', 'step, diff and hash dig into traces; mcp serves the same tools to a coding agent.'],
         note: 'every command',
-        cmd: 'proof --help'
+        cmd: 'evidently --help'
       },
       {
-        caption: ['Each command documents its own flags: proof <command> --help.', 'run takes a case, a part (feature/part) or a whole feature.'],
+        caption: ['Each command documents its own flags: evidently <command> --help.', 'run takes a case, a part (feature/part) or a whole feature.'],
         note: 'the flags of one',
-        cmd: 'proof run --help'
+        cmd: 'evidently run --help'
       }
     ]
   }
@@ -216,7 +216,7 @@ const LINE = 0.14 // between output lines
 const CALLOUT = 0.8 // after the output, before the callout
 const HOLD = 6 // a finished scene stays this long
 
-const { BG, FG, TEAL, MUTED, parse, wrap, tspans, esc } = require('../lib/termsvg')
+const { BG, FG, BRASS, MUTED, parse, wrap, tspans, esc } = require('../lib/termsvg')
 
 // A plain contract excerpt, coloured the way an editor would: headings, fields, the check language
 function markdown(text) {
@@ -232,17 +232,17 @@ function markdown(text) {
         return [{ text: l, style: c(MUTED) }]
       }
       if (!fenced && !/^\s*$/.test(l) && !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('**') && !/^- [\w ]+:/.test(l)) return [{ text: l, style: c(FG) }]
-      if (l.startsWith('#')) return [{ text: l, style: c(TEAL, { bold: true }) }]
+      if (l.startsWith('#')) return [{ text: l, style: c(BRASS, { bold: true }) }]
       // a table row: pipes and rules dim, the status emoji left as they are
       if (l.startsWith('|')) return l.split(/(\|)/).filter(Boolean).map((x) => ({ text: x, style: c(x === '|' || /^[\s-]+$/.test(x) ? MUTED : FG) }))
-      if (l.startsWith('**')) return l.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((x) => ({ text: x, style: c(x.startsWith('**') ? '#ff6b6b' : FG, { bold: x.startsWith('**') }) }))
+      if (l.startsWith('**')) return l.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((x) => ({ text: x, style: c(x.startsWith('**') ? '#e5604c' : FG, { bold: x.startsWith('**') }) }))
       const field = l.match(/^(- )([\w ]+:)(.*)$/)
       if (field) return [{ text: field[1] + field[2], style: c(MUTED) }, { text: field[3], style: c(FG) }]
       // the check language: keywords, event names, $variables
       const runs = []
       for (const tok of l.split(/(\s+|[{}:,])/)) {
         if (!tok) continue
-        const fg = KW.test(tok) && tok.match(KW)[0] === tok ? '#c792ea' : tok.startsWith('$') ? '#ffd166' : /^[a-z_]+\.[a-z_]+$/.test(tok) ? TEAL : FG
+        const fg = KW.test(tok) && tok.match(KW)[0] === tok ? '#c792b8' : tok.startsWith('$') ? '#f2d58a' : /^[a-z_]+\.[a-z_]+$/.test(tok) ? BRASS : FG
         runs.push({ text: tok, style: c(fg) })
       }
       return runs
@@ -252,14 +252,14 @@ function markdown(text) {
 // The copy as a git repo, so variants have code to run: the code before the fix (the mac saved
 // what it applied in batches, and the contract had no LINK-02), then the fix. Fixed names and
 // dates, so the commits are the same every time.
-const GIT_ENV = { GIT_AUTHOR_NAME: 'proof demo', GIT_AUTHOR_EMAIL: 'demo@example.invalid', GIT_COMMITTER_NAME: 'proof demo', GIT_COMMITTER_EMAIL: 'demo@example.invalid', GIT_AUTHOR_DATE: '2026-01-01T12:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T12:00:00Z' }
+const GIT_ENV = { GIT_AUTHOR_NAME: 'evidently demo', GIT_AUTHOR_EMAIL: 'demo@example.invalid', GIT_COMMITTER_NAME: 'evidently demo', GIT_COMMITTER_EMAIL: 'demo@example.invalid', GIT_AUTHOR_DATE: '2026-01-01T12:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T12:00:00Z' }
 
 function history(dir, rel) {
   const git = (...args) => execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=' + os.devNull, '-c', 'commit.gpgsign=false', ...args], { env: Object.assign({}, process.env, GIT_ENV), stdio: ['ignore', 'pipe', 'pipe'] })
   const caseDir = path.join(dir, rel)
   const contract = fs.readFileSync(path.join(caseDir, 'contract.md'), 'utf8')
   const fixed = fs.readFileSync(path.join(caseDir, 'link.js'), 'utf8')
-  fs.writeFileSync(path.join(dir, '.gitignore'), '.proof/\n')
+  fs.writeFileSync(path.join(dir, '.gitignore'), '.evidently/\n')
   git('init', '-q', '-b', 'main')
   git('apply', '--directory=' + rel, path.join(rel, 'bugs', 'lag.patch'))
   fs.writeFileSync(path.join(caseDir, 'contract.md'), contract.replace(/### LINK-02[\s\S]*?(?=### LINK-03)/, ''))
@@ -271,13 +271,13 @@ function history(dir, rel) {
 }
 
 function record(demo) {
-  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-demo-')))
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'evidently-demo-')))
   const dir = path.join(tmp, 'work')
   const bin = path.join(tmp, 'bin')
   fs.mkdirSync(bin, { recursive: true })
-  fs.symlinkSync(BIN, path.join(bin, 'proof'))
+  fs.symlinkSync(BIN, path.join(bin, 'evidently'))
   const caseDir = demo.layout === 'cases' ? path.join(dir, 'cases', 'linking') : path.join(dir, 'linking')
-  fs.cpSync(path.join(ROOT, 'examples', 'linking'), caseDir, { recursive: true, filter: (f) => !f.includes('.proof') })
+  fs.cpSync(path.join(ROOT, 'examples', 'linking'), caseDir, { recursive: true, filter: (f) => !f.includes('.evidently') })
   history(dir, path.relative(dir, caseDir))
 
   // Paths in the output point at the temporary copy: show them relative to it
@@ -349,8 +349,8 @@ function render(demo, scenes) {
     const per = Math.min(TYPE, TYPE_MAX / chars.length) * step
     for (let i = step; i < chars.length + step; i += step) {
       const last = i >= chars.length
-      const typed = esc(chars.slice(0, i).join('')) + (last ? '' : `<tspan fill="${TEAL}">▌</tspan>`)
-      els.push({ at: t, until: last ? null : t + per, svg: `<text x="${PAD}" y="${y(1)}"><tspan fill="${TEAL}" font-weight="bold">$ </tspan>${typed}</text>` })
+      const typed = esc(chars.slice(0, i).join('')) + (last ? '' : `<tspan fill="${BRASS}">▌</tspan>`)
+      els.push({ at: t, until: last ? null : t + per, svg: `<text x="${PAD}" y="${y(1)}"><tspan fill="${BRASS}" font-weight="bold">$ </tspan>${typed}</text>` })
       t += per
     }
     t += THINK
@@ -364,7 +364,7 @@ function render(demo, scenes) {
       const top = y(row) - LINE_H + 5
       els.push({
         at: t,
-        svg: `<rect x="${PAD - 6}" y="${top - 3}" width="${W - PAD * 2 + 12}" height="${LINE_H + 6}" rx="4" fill="${TEAL}" fill-opacity="0.14"/><rect x="${PAD - 6}" y="${top - 3}" width="3" height="${LINE_H + 6}" fill="${TEAL}"/><text class="call" x="${PAD + 6}" y="${y(row)}">→ ${esc(s.callout)}</text>`
+        svg: `<rect x="${PAD - 6}" y="${top - 3}" width="${W - PAD * 2 + 12}" height="${LINE_H + 6}" rx="4" fill="${BRASS}" fill-opacity="0.14"/><rect x="${PAD - 6}" y="${top - 3}" width="3" height="${LINE_H + 6}" fill="${BRASS}"/><text class="call" x="${PAD + 6}" y="${y(row)}">→ ${esc(s.callout)}</text>`
       })
     }
     t += HOLD
@@ -390,16 +390,16 @@ function render(demo, scenes) {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label).replace(/"/g, '&quot;')}">
 <style>
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace;font-size:14px;fill:${FG};white-space:pre;font-variant-ligatures:none}
-.cap{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;fill:${TEAL};white-space:normal}
+.cap{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;fill:${BRASS};white-space:normal}
 .ctr{font-size:12px;fill:${MUTED}}
-.call{fill:#4de0d0;font-weight:bold}
+.call{fill:#ebbd62;font-weight:bold}
 ${css.join('\n')}
 </style>
 <rect width="${W}" height="${H}" rx="10" fill="${BG}"/>
-<rect width="${W}" height="${BAR}" rx="10" fill="#16211f"/><rect y="${BAR - 10}" width="${W}" height="10" fill="#16211f"/>
-<rect y="${BAR}" width="${W}" height="${CAP}" fill="#0a100f"/><rect x="${PAD}" y="${BAR + 10}" width="3" height="${CAP - 20}" fill="${TEAL}"/><rect y="${TOP - 1}" width="${W}" height="1" fill="#1f2d2b"/>
+<rect width="${W}" height="${BAR}" rx="10" fill="#221b14"/><rect y="${BAR - 10}" width="${W}" height="10" fill="#221b14"/>
+<rect y="${BAR}" width="${W}" height="${CAP}" fill="#0f0c09"/><rect x="${PAD}" y="${BAR + 10}" width="3" height="${CAP - 20}" fill="${BRASS}"/><rect y="${TOP - 1}" width="${W}" height="1" fill="#2e251b"/>
 <circle cx="20" cy="15" r="6" fill="#ff5f57"/><circle cx="40" cy="15" r="6" fill="#febc2e"/><circle cx="60" cy="15" r="6" fill="#28c840"/>
-<text x="${W / 2}" y="20" text-anchor="middle" fill="${MUTED}" style="font-size:12px">proof · ${esc(demo.title)}</text>
+<text x="${W / 2}" y="20" text-anchor="middle" fill="${MUTED}" style="font-size:12px">evidently · ${esc(demo.title)}</text>
 ${body.join('\n')}
 </svg>
 `
