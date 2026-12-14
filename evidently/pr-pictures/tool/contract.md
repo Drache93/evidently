@@ -152,3 +152,13 @@ forall rule.generated {rule: $r, group: !kept, noshots: true}:
 | `pr-pictures` | evidently, sim | integration | `pr()` and `render()`, a git repo in a temp folder, the evidence branch written with git plumbing (never pushed) | the ci report: rules, their verdicts before and after, and the pictures, made up rather than run | whether the image is asked for; how many rules, each new, failing or met before (kept), each naming pictures or `shots: none`; how many pictures, each named by no rule, one or several, recordings among them |
 
 Positive controls: across its seeds, the image is asked for and not (PE-01, PE-02), and there are pictures in each group, and new rules with no picture (PE-08).
+
+## Bugs
+
+| Bug | From | Caught by |
+| --- | --- | --- |
+| card-always | ref card-always | PE-01 |
+| first-rule-only | ref first-rule-only | PE-04 |
+| kept-leads | ref kept-leads | PE-06 |
+| untied-dropped | ref untied-dropped | PE-03, PE-07 |
+| blind-silent | ref blind-silent | PE-08 |
