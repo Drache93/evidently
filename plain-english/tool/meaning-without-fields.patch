@@ -1,0 +1,13 @@
+diff --git i/lib/explain.js w/lib/explain.js
+index 9d3f5c5..86a6c34 100644
+--- i/lib/explain.js
++++ w/lib/explain.js
+@@ -21,7 +21,7 @@ function and(list) {
+ 
+ // scope: Map of variable name to the field (or 'actor') that first bound it
+ function pattern(p, scope, ctx, slot, line) {
+-  const meaning = p.type === '*' ? null : ctx.meanings.get(p.type)
++  const meaning = p.type === '*' || p.fields.length ? null : ctx.meanings.get(p.type)
+   const words = p.type === '*' ? 'any' : meaning ? 'meaning' : 'name'
+   let text = p.type === '*' ? 'anything happens' : meaning || '`' + p.type + '` happens'
+   const quals = []
