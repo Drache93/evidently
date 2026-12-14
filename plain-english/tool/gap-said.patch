@@ -1,0 +1,13 @@
+diff --git i/lib/pr.js w/lib/pr.js
+index edbed92..d2875b2 100644
+--- i/lib/pr.js
++++ w/lib/pr.js
+@@ -194,7 +194,7 @@ function render(report, { from = runner.base(), images = null, card = null, repo
+       contracts.push(link(p.contract.file, from, repo, report.commit))
+       for (const r of p.contract.rules) {
+         rules.set(p.name ? `${p.name}/${r.id}` : r.id, Object.assign({ part: p.name || '' }, r))
+-        const words = r.gap ? null : explain.describe(r)
++        const words = r.gap ? 'Not checked yet.' : explain.describe(r)
+         if (words) said.push({ id: p.name && parts.length > 1 ? `${p.name}/${r.id}` : r.id, title: r.title, words })
+       }
+     }
