@@ -404,7 +404,10 @@ After `evidently ci` in a workflow:
         if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}     # the job needs permissions: pull-requests: write, contents: write
-        run: npx evidently pr --from .evidently/ci/report.json --evidence evidently-evidence --update ${{ github.repository }}#${{ github.event.number }} --yes
+        uses: Drache93/evidently@v0
+        with:
+          command: pr
+          args: --from .evidently/ci/report.json --evidence evidently-evidence --update ${{ github.repository }}#${{ github.event.number }} --yes
 ```
 
 ### A CI recipe
@@ -423,17 +426,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0            # before, bugs and builds need the history and tags
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci                # evidently is a devDependency (npm i -D evidently)
+      - run: npm ci                # the scenarios' own dependencies
       - run: sudo apt-get install -y bubblewrap   # only for sandboxed (e2e) lanes
       - name: evidently ci (pull request)
         if: github.event_name == 'pull_request'
-        run: npx evidently ci --base origin/${{ github.base_ref }}
+        uses: Drache93/evidently@v0         # --base origin/<the branch the PR targets>
       - name: evidently ci (nightly)
         if: github.event_name == 'schedule'
-        run: npx evidently ci --profile nightly --e2e
+        uses: Drache93/evidently@v0
+        with:
+          profile: nightly
+          e2e: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

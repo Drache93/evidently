@@ -1,0 +1,60 @@
+name: evidently
+description: Prove a change against its evidently contracts (lint, after, before, bugs and every lane), with one report in the job summary
+author: Dominic Cassidy
+branding:
+  icon: search
+  color: yellow
+
+inputs:
+  command:
+    description: The evidently command to run (ci, prove, pr, …)
+    required: false
+    default: ci
+  base:
+    description: The ref to compare against. Default, on a pull request, origin/<the branch it targets>
+    required: false
+    default: ''
+  profile:
+    description: The ci profile in evidently/evidently.json
+    required: false
+    default: ''
+  e2e:
+    description: Also run the e2e lanes ("true" or "false")
+    required: false
+    default: 'false'
+  args:
+    description: More arguments for the command, as you would type them
+    required: false
+    default: ''
+  node-version:
+    description: The Node.js to run evidently with (20 or later)
+    required: false
+    default: '22'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: install evidently
+      shell: bash
+      run: npm install --omit=dev --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH" >/dev/null
+    - name: evidently ${{ inputs.command }}
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        BASE: ${{ inputs.base }}
+        PROFILE: ${{ inputs.profile }}
+        E2E: ${{ inputs.e2e }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        argv=("$COMMAND")
+        if [ -z "$BASE" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then BASE="origin/$GITHUB_BASE_REF"; fi
+        if [ -n "$BASE" ] && [ "$COMMAND" != pr ]; then argv+=(--base "$BASE"); fi
+        if [ -n "$PROFILE" ]; then argv+=(--profile "$PROFILE"); fi
+        if [ "$E2E" = true ]; then argv+=(--e2e); fi
+        # ARGS is split like a shell would split it, so quoted arguments stay whole
+        if [ -n "$ARGS" ]; then eval "extra=($ARGS)"; argv+=("${extra[@]}"); fi
+        node "$GITHUB_ACTION_PATH/bin.js" "${argv[@]}"
