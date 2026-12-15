@@ -1,6 +1,6 @@
 {
   "name": "evidently",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Executable contracts: write a feature's rules before the code, prove each one against seeded, replayable runs, and keep the evidence",
   "keywords": [
     "testing",
