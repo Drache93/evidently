@@ -401,6 +401,7 @@ Developing evidently itself: `npm test` runs the tests under [brittle](https://w
 - [skills/evidently](skills/evidently/SKILL.md): the skill for working on code with a contract: runs, failures, scenarios in any language, ci and the evidence
 - [skills/evidently-contract](skills/evidently-contract/SKILL.md): the skill that writes requirements and a contract before code
 - [examples/linking-go](examples/linking-go): the same toy with its scenario and trace written in Go, to show a scenario needs nothing from evidently
+- [go](go/README.md): the trace format, seeded rng, check language and a scenario helper in Go, held to this JavaScript by shared goldens
 
 ## Status and disclaimer
 

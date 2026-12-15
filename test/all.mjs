@@ -13,6 +13,7 @@ async function runTests () {
   await test.load(import.meta.resolve('./evaluate.js'))
   await test.load(import.meta.resolve('./evidence.js'))
   await test.load(import.meta.resolve('./feature.js'))
+  await test.load(import.meta.resolve('./go.js'))
   await test.load(import.meta.resolve('./lanes.js'))
   await test.load(import.meta.resolve('./lang.js'))
   await test.load(import.meta.resolve('./mcp.js'))
