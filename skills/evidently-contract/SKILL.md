@@ -11,7 +11,7 @@ Output goes **in the repo the feature lives in**, never in evidently's own repo 
 
 ```
 evidently/evidently.json                     the repo's rule sets (already there, or ask before adding one)
-evidently/<feature>/requirements.md      what was asked, verbatim, plus acceptance criteria
+evidently/<feature>/requirements.md      the goal, plus acceptance criteria
 evidently/<feature>/<part>/contract.md   facts, open questions, actors, events, rules, scenarios
 evidently/<feature>/<part>/evidently.json    how to run the scenarios: command, cwd, scenarios, timeout
 ```
@@ -58,9 +58,9 @@ Write every rule knowing how it will be proved:
 
 ## 1. Requirements
 
-- **Copy what the user gave verbatim** into `requirements.md` under a dated note saying so. Never tidy, reinterpret or fill gaps in it: the contract is where interpretation happens, visibly.
+- **Open `requirements.md` with a `## Goal`**: a few sentences, in your own words, on what the feature is for and why. Never paste the user's messages into it: a chat or dictated request is conversation, not a spec. When the request has a written source (an issue, a ticket, a spec), link it. Keep interpretation out of the goal: the contract is where it happens, visibly.
 - **Acceptance criteria are written `**AC1:** ...`**, one per line, because `evidently lint` reads them to check coverage. If the user gave none, draft them in a separate section, "Proposed acceptance criteria", and say they need confirming.
-- **Point out behaviour in the text that no AC covers.** It's common (a description says what happens while a device is offline, but no AC does). Ask whether to add an AC; meanwhile the contract still gets rules for it.
+- **Point out behaviour in the request that no AC covers.** It's common (a description says what happens while a device is offline, but no AC does). Ask whether to add an AC; meanwhile the contract still gets rules for it.
 
 ## 2. Facts: read the code first
 
